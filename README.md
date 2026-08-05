@@ -1,0 +1,199 @@
+# Sales & Promotion Intelligence Copilot
+
+A hackathon MVP for measuring the **true incremental effect of sales promotions** and recommending better future campaigns.
+
+## Problem
+
+Sales growth during a promotion is not automatically caused by the promotion. It may come from seasonality, changing prices, distribution, customers buying earlier than usual, or sales shifting away from other products.
+
+This project estimates:
+
+- What sales would likely have been without a promotion
+- Incremental units, revenue, margin, profit, and ROI
+- Cannibalization across products or categories
+- Which past campaigns were effective, weak, or loss-making
+- Which campaign scenarios should be tested next
+
+## Required MVP outputs
+
+1. Compare sales before, during, and after each promotion.
+2. Estimate a no-promotion baseline.
+3. Calculate incremental sales and revenue.
+4. Calculate campaign profit and ROI.
+5. Detect product or category cannibalization.
+6. Rank historical campaigns.
+7. Recommend a future campaign scenario.
+8. Explain uncertainty, assumptions, and data limitations.
+
+## Core workflow
+
+```text
+Raw files
+   ↓
+Schema inspection and data audit
+   ↓
+Cleaning, aggregation, and calendar completion
+   ↓
+Promotion, pre-period, post-period, and washout labels
+   ↓
+Leakage-safe feature engineering
+   ↓
+Time-based backtesting
+   ↓
+Counterfactual baseline model
+   ↓
+Causal and placebo validation
+   ↓
+Incremental profit + cannibalization
+   ↓
+Campaign ranking and scenario recommendation
+   ↓
+Dashboard and 10-minute demo
+```
+
+## Suggested project structure
+
+```text
+promotion-intelligence/
+├── data/
+│   ├── raw/                 # Original files; never modify
+│   ├── interim/             # Normalized and joined tables
+│   ├── processed/           # Model-ready datasets
+│   └── external/            # Holidays or optional public data
+├── notebooks/
+│   ├── 01_data_audit.ipynb
+│   ├── 02_eda.ipynb
+│   ├── 03_baselines.ipynb
+│   ├── 04_causal_checks.ipynb
+│   └── 05_demo_figures.ipynb
+├── src/promo_intelligence/
+│   ├── __init__.py
+│   ├── config.py
+│   ├── schemas.py
+│   ├── io.py
+│   ├── cleaning.py
+│   ├── periods.py
+│   ├── features.py
+│   ├── splits.py
+│   ├── baselines.py
+│   ├── causal.py
+│   ├── cannibalization.py
+│   ├── economics.py
+│   ├── evaluation.py
+│   ├── recommendations.py
+│   ├── reporting.py
+│   └── pipeline.py
+├── tests/
+├── configs/
+│   ├── default.yaml
+│   └── column_map.example.yaml
+├── artifacts/
+│   ├── models/
+│   ├── predictions/
+│   ├── metrics/
+│   └── figures/
+├── app.py
+├── AGENTS.md
+├── PROJECT_STRATEGY.md
+├── DATA_CONTRACT.md
+├── EXPERIMENT_PLAN.md
+├── DEMO_CHECKLIST.md
+├── pyproject.toml
+└── README.md
+```
+
+## Environment
+
+```bash
+uv sync
+uv run jupyter lab
+uv run streamlit run app.py
+uv run python -m promo_intelligence.pipeline --config configs/default.yaml
+uv run pytest
+```
+
+Do not depend on a GPU. The primary path should run on a normal laptop.
+
+## Configuration-first design
+
+The released column names are not known in advance. Do not hard-code them throughout the codebase.
+
+Use a mapping file:
+
+```yaml
+columns:
+  date: transaction_date
+  product_id: sku_id
+  units: quantity
+  revenue: net_sales
+  regular_price: list_price
+  selling_price: final_price
+  promotion_id: campaign_id
+  promotion_start: start_date
+  promotion_end: end_date
+  campaign_cost: marketing_cost
+  unit_margin: gross_margin_per_unit
+```
+
+## Minimal modeling stack
+
+### Always include
+
+- Seasonal naïve baseline
+- Rolling mean baseline
+- CatBoost or LightGBM counterfactual model
+- Time-based rolling backtests
+- Promotion lift, profit, and ROI calculations
+- Prediction intervals or bootstrap uncertainty
+- Placebo-date tests
+
+### Add when supported by the data
+
+- Difference-in-Differences with untreated controls
+- Synthetic control or Bayesian structural time series
+- Causal Forest for heterogeneous treatment effects
+- Cross-product cannibalization analysis
+- Scenario optimization under budget, margin, and inventory constraints
+
+## Primary formulas
+
+```text
+counterfactual_sales = predicted sales without promotion
+incremental_units    = actual_units - counterfactual_units
+incremental_revenue  = actual_revenue - counterfactual_revenue
+incremental_margin   = incremental_units × unit_margin
+incremental_profit   = incremental_margin - campaign_cost
+ROI                  = incremental_profit / campaign_cost
+```
+
+Use explicit fallbacks when margin or campaign cost is unavailable. Never silently invent missing economics.
+
+## Definition of done
+
+The project is ready for submission when it can:
+
+- Load a new dataset through configuration
+- Produce an auditable data-quality report
+- Train at least one simple and one machine-learning baseline
+- Backtest without random splitting or time leakage
+- Estimate campaign-level lift and uncertainty
+- Calculate profit and ROI when inputs exist
+- Identify possible cannibalization with evidence
+- Rank campaigns using transparent metrics
+- Produce one defensible recommendation
+- Run the dashboard and pipeline from documented commands
+- Reproduce the final results from a clean environment
+
+## Documentation map
+
+| File | Purpose |
+|---|---|
+| `PROJECT_STRATEGY.md` | Goals, modeling strategy, features, evaluation, outputs |
+| `AGENTS.md` | Rules and priorities for coding agents |
+| `DATA_CONTRACT.md` | Expected tables, validation rules, missing-data fallbacks |
+| `EXPERIMENT_PLAN.md` | Model matrix, splits, losses, metrics, ablations |
+| `DEMO_CHECKLIST.md` | Hackathon execution and final presentation checklist |
+
+## Key principle
+
+> A promotion is successful only when its estimated incremental profit is positive after campaign cost and cannibalization, and the conclusion is robust to reasonable counterfactual assumptions.
