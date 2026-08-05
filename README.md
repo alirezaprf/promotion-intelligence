@@ -191,6 +191,7 @@ The project is ready for submission when it can:
 | `PROJECT_STRATEGY.md` | Goals, modeling strategy, features, evaluation, outputs |
 | `AGENTS.md` | Rules and priorities for coding agents |
 | `DATA_CONTRACT.md` | Expected tables, validation rules, missing-data fallbacks |
+| `BASELINE_FIRST_PLAN.md` | Mandatory simple-baseline milestone and agent acceptance criteria |
 | `EXPERIMENT_PLAN.md` | Model matrix, splits, losses, metrics, ablations |
 | `DEMO_CHECKLIST.md` | Hackathon execution and final presentation checklist |
 
