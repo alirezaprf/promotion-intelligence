@@ -1,0 +1,2 @@
+"""Promotion intelligence analytics package."""
+

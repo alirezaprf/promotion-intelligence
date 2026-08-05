@@ -114,6 +114,42 @@ uv run pytest
 
 Do not depend on a GPU. The primary path should run on a normal laptop.
 
+## Data exploration
+
+Understand the raw files before modeling (all commands are read-only):
+
+```bash
+uv run python -m promo_intelligence.data_analysis --data-dir data --output-dir artifacts
+uv run python -m promo_intelligence.relationships --data-dir data --output-dir artifacts
+uv run python explore_data.py --data-dir data --output-dir artifacts   # profile + joins in one go
+```
+
+Outputs under `artifacts/`:
+
+- `reports/data_analysis.md` — per-table profile (rows, columns, missingness, ranges)
+- `reports/relationships.md` — join keys, overlap/coverage, cardinality, composite-grain check, Mermaid ERD
+- `reports/data_dictionary.md` — column-by-column dictionary with descriptions
+- `metrics/data_profile.json` — machine-readable profile
+
+`DATA_GUIDE.md` explains every table, its columns, and how the tables connect.
+
+## Sales grouped by product hierarchy
+
+Export sales by your choice of product level (read-only):
+
+```bash
+uv run python sales_by_group.py --level sub_commodity   # default
+uv run python sales_by_group.py --level commodity
+uv run python sales_by_group.py --level commodity --output artifacts/sales_by_commodity.xlsx
+```
+
+Joins `data/transaction_data.csv` to `data/product.csv` on `PRODUCT_ID` and groups
+by `COMMODITY_DESC` or `SUB_COMMODITY_DESC`. Writes `artifacts/sales_by_<level>.xlsx`
+(full table, top 20, notes sheet) and prints the top groups to the console.
+Metrics: net revenue (`SALES_VALUE`), gross revenue (discounts added back),
+retailer discount spend, units (with a fuel-department exclusion), and
+hierarchy-context counts (commodities/sub-commodities/departments per group).
+
 ## Configuration-first design
 
 The released column names are not known in advance. Do not hard-code them throughout the codebase.
@@ -194,6 +230,7 @@ The project is ready for submission when it can:
 | `BASELINE_FIRST_PLAN.md` | Mandatory simple-baseline milestone and agent acceptance criteria |
 | `EXPERIMENT_PLAN.md` | Model matrix, splits, losses, metrics, ablations |
 | `DEMO_CHECKLIST.md` | Hackathon execution and final presentation checklist |
+| `DATA_GUIDE.md` | Data dictionary: every table, column meaning, and how tables join |
 
 ## Key principle
 
