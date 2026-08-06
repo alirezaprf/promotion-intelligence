@@ -1,0 +1,2 @@
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_recovery_product_week_features;
+DROP TABLE IF EXISTS analytics.model_recovery_product_week_feature_validation;

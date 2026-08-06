@@ -105,3 +105,15 @@ The active-pair CatBoost hurdle model achieved sale-occurrence AUC 0.84/0.82,
 but revenue WAPE was 1.281/1.279 versus 1.048/1.058 for the matching baseline.
 It is rejected. This suggests occurrence has signal, while store-level revenue
 amount and timing remain too sparse for the current features.
+
+## Stage 3 result
+
+At product-week grain, the 13-week rolling median passes the predeclared gate
+with WAPE 0.294/0.386, coverage 89.2%/84.0%, and bias 0.138/-0.050. CatBoost
+improved validation 1 to 0.262 but regressed validation 2 to 0.452; XGBoost and
+Ridge were also worse than the baseline. Therefore no ML candidate is adopted.
+
+The accepted baseline applies only to observed product-weeks across reporting
+stores with known media state. Evidence is limited to 140 fully normal
+validation rows across 42 products; absent product-weeks are excluded rather
+than assumed to have zero demand.

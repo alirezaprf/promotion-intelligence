@@ -49,7 +49,7 @@ identification assumptions and diagnostics support that language.
 | 8D | Evaluate frozen winner on final test | ⚠️ Rejected | safety stop: weak accuracy/coverage |
 | 8E | Diagnose predictability and candidate grains | ✅ Done | taskcheck: READY |
 | 8F | Test richer store-level hurdle model | ❌ Rejected | taskcheck required |
-| 8G | Test product-week aggregate model | 🚧 In progress | taskcheck required |
+| 8G | Test product-week aggregate model | ✅ Done | taskcheck required |
 | 8H | Test untreated-store control model | ⬜ Not started | taskcheck required |
 | 8I | Select defensible recovery approach | ⬜ Not started | taskcheck required |
 | 9 | Estimate promotion lift and uncertainty | ⬜ Not started | taskcheck required |
@@ -315,9 +315,28 @@ seed, target/exclusion rules, artifact paths, and dataset SHA-256
 ## Current work: Step 8G
 
 Build and test a product-week model only within the known-media store scope.
-Retain store-count/exposure columns, train on fully normal weeks, compare with
-the product-week rolling median, and preserve the 42-product/140-validation-row
-scope warning.
+Use only past store-count history, train on fully normal weeks, compare with the
+product-week rolling median, and preserve the 42-product/140-validation-row scope
+warning.
+
+## Step 8G checkpoint
+
+Run `product-week-20260806T062219Z-a2fdf78771` compared Ridge, XGBoost,
+CatBoost, and the 13-week rolling median on 735/800 fully normal training rows
+and 65/75 validation rows. The baseline remains selected:
+
+| Model | Validation 1 WAPE | Validation 2 WAPE | Decision |
+|---|---:|---:|---|
+| Rolling median 13 | 0.294 | 0.386 | ✅ Selected |
+| Ridge | 0.547 | 0.488 | ❌ Rejected |
+| XGBoost Tweedie | 0.301 | 0.465 | ❌ Rejected |
+| CatBoost Tweedie | 0.262 | 0.452 | ❌ Rejected; unstable across folds |
+
+Baseline coverage was 89.2%/84.0% and bias 0.138/-0.050, so it passes the
+fixed MVP gate. This is a limited product-level result: only 140 fully normal
+validation rows across 42 products, covering observed product-weeks from
+reporting stores with known media state. Missing product-weeks are excluded,
+not converted to zero.
 
 ## Reproducible commands
 

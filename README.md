@@ -200,6 +200,13 @@ python -m promo_intelligence.build_store_recovery_features
 python -m promo_intelligence.train_store_hurdle
 ```
 
+Build and compare the bounded product-week recovery candidates:
+
+```powershell
+python -m promo_intelligence.build_product_week_features
+python -m promo_intelligence.train_product_week_models
+```
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):
