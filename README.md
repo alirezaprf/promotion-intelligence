@@ -243,6 +243,16 @@ Use `analytics.model_coupon_campaign_funnel` for targeted, reached, eligible,
 and redemption counts. Ambiguous and unmatched redemptions remain separate;
 this table is descriptive and is never joined into media-effect estimates.
 
+Build the conservative sub-commodity cannibalization diagnostic:
+
+```powershell
+python -m promo_intelligence.build_cannibalization
+```
+
+`analytics.model_cannibalization_episode_diagnostics` returns a numerical
+potential offset only for fully covered, single-promotion, positive-lift cases.
+All other episodes retain a reason status and a null value.
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):

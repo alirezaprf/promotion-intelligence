@@ -1,0 +1,9 @@
+{
+  "product_grain": "product_week_known_media",
+  "category_grain": "sub_commodity_week_known_media",
+  "require_full_product_coverage": true,
+  "require_full_category_coverage": true,
+  "require_single_promoted_product": true,
+  "include_media_washout": true,
+  "analysis_label": "potential_cannibalization"
+}

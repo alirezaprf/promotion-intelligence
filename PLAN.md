@@ -55,7 +55,7 @@ identification assumptions and diagnostics support that language.
 | 8J | Build separate sub-commodity-week baseline | ✅ Done | taskcheck: READY |
 | 9 | Estimate promotion lift and uncertainty | ✅ Done | taskcheck: READY |
 | 10 | Analyze household coupon campaigns | ✅ Done | taskcheck: READY |
-| 11 | Measure potential cannibalization | ⬜ Not started | taskcheck required |
+| 11 | Measure potential cannibalization | ✅ Done | taskcheck: READY |
 | 12 | Build campaign scorecards and final report | ⬜ Not started | taskcheck required |
 
 ## Step 1 checkpoint
@@ -441,6 +441,25 @@ Use the frozen sub-commodity counterfactual as a portfolio check. Compare net
 sub-commodity residual with promoted-product residuals, flag overlapping media,
 and report only `potential_cannibalization`; never manufacture product-level
 substitution from a category total.
+
+## Step 11 checkpoint
+
+Run `cannibalization-20260806T070952Z-10808b2a90` preserved all 693 product
+media episodes and compared the frozen product residual with the frozen
+sub-commodity residual over the same promotion/washout weeks.
+
+| Status | Episodes |
+|---|---:|
+| Estimable potential cannibalization | 113 |
+| Insufficient product coverage | 452 |
+| Insufficient category coverage | 71 |
+| Overlapping category promotions | 16 |
+| No positive product lift | 41 |
+
+Of the 113 comparable positive-lift episodes, only 3 had a nonzero possible
+offset; 110 were zero. Total flagged potential cannibalized revenue was 91.33
+sales-value units. This is an indirect residual comparison that may reflect
+baseline or availability mismatch, so `causal_claim` is always false.
 
 ### Step 12 — scorecards and final report
 
