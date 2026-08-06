@@ -10,7 +10,6 @@ from promo_intelligence.code_runner import start_container, stop_container
 from promo_intelligence.copilot import Settings
 from promo_intelligence.copilot_agent import Copilot, activity_stream
 
-
 settings = Settings.from_env()
 start_container(settings, recreate=True)
 atexit.register(stop_container, settings)
@@ -24,16 +23,17 @@ async def chat(message, history):
 
 demo = gr.ChatInterface(
     fn=chat,
-    title="Promotion Intelligence Copilot",
+    title="Retail Data Copilot 📊",
     description=(
-        "Ask about promotion lifecycle, forecasted incremental revenue, coupon "
-        "funnels, potential cannibalization, or assumed-margin scenarios."
+        "Ask simple questions about observed sales, products, stores, categories, "
+        "recorded media activity, coupon funnels, and customer segments."
     ),
     examples=[
-        "Which 5 media episodes have the highest estimated incremental revenue?",
-        "Compare sales before, during, and after episode 930118:MEDIA:68.",
-        "Which episodes show potential cannibalization?",
-        "Summarize the coupon campaign funnel.",
+        "Give me a simple overview of the dataset.",
+        "Which 5 products had the highest observed sales in weeks 10 to 20?",
+        "Compare observed sales before, during, and after episode 930118:MEDIA_OBS:68.",
+        "Find a coupon campaign with redemptions and explain its funnel.",
+        "Compare observed sales across income segments in weeks 10 to 20.",
     ],
     concurrency_limit=1,
     save_history=False,

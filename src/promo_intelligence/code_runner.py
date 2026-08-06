@@ -13,7 +13,6 @@ from typing import Any
 
 from promo_intelligence.copilot import ROOT, Settings
 
-
 IMAGE = "promotion-copilot-runner:local"
 ALLOWED_ARTIFACT_SUFFIXES = {".png", ".csv", ".json", ".txt"}
 BANNED_IMPORTS = {"os", "psycopg2", "requests", "socket", "subprocess", "urllib"}
@@ -245,8 +244,9 @@ def main() -> None:
     else:
         result = execute_python(
             "from copilot_runtime import query\n"
-            "df=query('SELECT count(*) AS episodes FROM "
-            "analytics.model_media_episode_scorecards')\nprint(df.to_string(index=False))",
+            "df=query('SELECT products_sold, stores, households, coupon_campaigns "
+            "FROM analytics.copilot_data_overview')\n"
+            "print(df.to_string(index=False))",
             settings,
         )
         print(json.dumps(result, indent=2))

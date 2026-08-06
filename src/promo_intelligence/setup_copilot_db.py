@@ -11,17 +11,18 @@ from psycopg2 import sql
 
 from promo_intelligence.copilot import load_env
 
-
 ROOT = Path(__file__).resolve().parents[2]
 APPROVED_RELATIONS = (
-    "model_media_episode_scorecards",
-    "model_product_week_counterfactuals",
-    "model_subcommodity_counterfactuals",
-    "model_coupon_campaign_funnel",
-    "model_coupon_redemption_events",
-    "model_cannibalization_episode_diagnostics",
-    "copilot_promotion_lifecycle",
-    "copilot_subcommodity_margins",
+    "copilot_data_overview",
+    "copilot_product_catalog",
+    "copilot_product_week_sales",
+    "copilot_store_week_sales",
+    "copilot_hierarchy_week_sales",
+    "copilot_media_product_week",
+    "copilot_media_episode_weeks",
+    "copilot_media_episode_summary",
+    "copilot_coupon_campaign_summary",
+    "copilot_demographic_week_sales",
 )
 
 
@@ -85,23 +86,28 @@ def main() -> None:
                     sql.Identifier(role)
                 )
             )
+            cursor.execute(
+                sql.SQL(
+                    "REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA analytics "
+                    "FROM {}"
+                ).format(sql.Identifier(role))
+            )
             for relation in APPROVED_RELATIONS:
                 cursor.execute(
                     sql.SQL("GRANT SELECT ON analytics.{} TO {}").format(
                         sql.Identifier(relation), sql.Identifier(role)
                     )
                 )
-            cursor.execute("SELECT count(*) FROM analytics.copilot_promotion_lifecycle")
-            lifecycle_rows = cursor.fetchone()[0]
-            cursor.execute("SELECT count(*) FROM analytics.copilot_subcommodity_margins")
-            margin_rows = cursor.fetchone()[0]
+            cursor.execute("SELECT * FROM analytics.copilot_data_overview")
+            overview = cursor.fetchone()
+            columns = [column.name for column in cursor.description]
         connection.commit()
     except Exception:
         connection.rollback()
         raise
     finally:
         connection.close()
-    print(json.dumps({"lifecycle_rows": lifecycle_rows, "margin_rows": margin_rows}))
+    print(json.dumps(dict(zip(columns, overview, strict=True)), default=str))
 
 
 if __name__ == "__main__":

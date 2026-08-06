@@ -9,15 +9,19 @@ def test_skill_catalog_is_lazy_and_path_safe(tmp_path: Path) -> None:
     catalog = skill_catalog()
     assert set(catalog) == {
         "data_dictionary",
-        "counterfactual_analysis",
-        "promotion_decisions",
+        "sales_analysis",
+        "product_hierarchy",
+        "media_activity",
         "coupon_campaigns",
-        "margin_and_sql",
+        "customer_segments",
+        "sql_guidance",
     }
     prompt = system_prompt()
     assert "Available skills" in prompt
     assert "# Approved data contracts" not in prompt
-    assert "forecasted counterfactual" in prompt
-    assert "# Approved data contracts" in load_skill("data_dictionary")["content"]
+    assert "descriptive only" in prompt
+    assert "2-5 purposeful emojis" in prompt
+    assert "incremental sales" in prompt
+    assert "# Descriptive data contracts" in load_skill("data_dictionary")["content"]
     with pytest.raises(ValueError):
         load_skill("../../.env")

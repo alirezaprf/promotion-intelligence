@@ -271,26 +271,31 @@ The pipeline writes the final Markdown report, media scorecard CSV, coupon
 funnel CSV, stage metadata, and pipeline metadata under `artifacts/`. It does
 not load raw transaction or causal fact tables into Python.
 
-## Promotion copilot
+## Descriptive retail copilot
 
 The local hackathon copilot uses OpenRouter through the OpenAI Agents SDK. It
-has two tools only: lazy-loaded Markdown skills and bounded Python execution in
-a reusable Docker container. PostgreSQL access is restricted to reviewed
-`analytics` views through a read-only role.
+answers descriptive questions about observed sales, products, stores, product
+hierarchies, recorded media activity, coupon funnels, and anonymized customer
+segments. It intentionally has no access to prediction, counterfactual,
+incremental-sales, cannibalization, margin, profit, or ROI outputs.
+
+It has two tools: lazy-loaded Markdown skills and bounded Python execution in a
+reusable Docker container. PostgreSQL access is restricted to reviewed
+`analytics.copilot_*` views through a read-only role.
 
 After copying `.env.example` to `.env` and adding the OpenRouter key, follow
-[the one-time setup and six-question demo](docs/COPILOT_DEMO.md).
+[the one-time setup and descriptive demo](docs/COPILOT_DEMO.md).
 
 ```powershell
 $env:PYTHONPATH = "src"
 .\.copilot-venv\Scripts\python.exe copilot_app.py
 ```
 
-The agent can compare promotion lifecycle periods, query product and
-sub-commodity counterfactuals, rank comparable episodes, describe coupon
-funnels, flag potential cannibalization, and recommend controlled next actions.
-Profit and ROI remain unavailable without campaign cost; the 10% margin table
-is explicitly a placeholder scenario rather than observed COGS.
+The agent can rank observed product/store/category sales, show weekly trends,
+compare observed sales around recorded display/mailer activity, explain coupon
+funnels, summarize dataset coverage, and compare anonymized demographic
+segments. Before/during differences are descriptive and never presented as
+promotion-caused or incremental sales.
 
 ## Data exploration
 

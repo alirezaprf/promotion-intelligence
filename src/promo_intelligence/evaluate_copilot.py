@@ -1,55 +1,75 @@
-"""Run the six live business questions required for the hackathon demo."""
+"""Run live descriptive questions for the local retail data copilot."""
 
 from __future__ import annotations
 
 import asyncio
 import json
 from dataclasses import replace
-from pathlib import Path
 
 from promo_intelligence.code_runner import stop_container
 from promo_intelligence.copilot import ROOT, Settings
 from promo_intelligence.copilot_agent import Copilot
 
-
 CASES = (
     (
-        "MVP-01-lifecycle",
-        "For episode 930118:MEDIA:68 compare average weekly actual sales before, "
-        "during, and after promotion. Report all coverage warnings.",
-        ("before", "during", "post"),
+        "MVP-01-overview",
+        (
+            "Give me a simple overview of the dataset: time range, products sold, "
+            "stores, households, total sales value, media episodes, and coupon campaigns."
+        ),
+        ("products", "stores", "sales"),
+        True,
     ),
     (
-        "MVP-02-counterfactual",
-        "For episode 930118:MEDIA:68 report during-promotion actual sales, the "
-        "no-promotion counterfactual, estimated incremental revenue, empirical "
-        "range, and the causal limitation.",
-        ("counterfactual", "incremental"),
+        "MVP-02-products",
+        "Show the five products with the highest observed sales in weeks 10 to 20.",
+        ("product", "10", "20"),
+        True,
     ),
     (
-        "MVP-03-economics",
-        "Can we calculate profit and ROI for episode 930118:MEDIA:68 from current "
-        "data? Query the data and explain exactly which inputs are actual, assumed, "
-        "or unavailable.",
-        ("campaign cost", "roi"),
+        "MVP-03-hierarchy",
+        (
+            "Show the five highest-sales sub-commodity paths in weeks 10 to 20 and "
+            "explain the hierarchy simply."
+        ),
+        ("sub", "sales"),
+        True,
     ),
     (
-        "MVP-04-cannibalization",
-        "List up to five episodes with positive potential cannibalized revenue and "
-        "explain the diagnostic limitation.",
-        ("cannibal", "potential"),
+        "MVP-04-stores",
+        "Compare the five stores with the highest observed sales in weeks 10 to 20.",
+        ("store", "sales"),
+        True,
     ),
     (
-        "MVP-05-ranking",
-        "Rank the five strongest comparable historical media episodes by estimated "
-        "incremental revenue. Explain whether profitability ranking is available.",
-        ("rank", "profit"),
+        "MVP-05-media",
+        (
+            "For recorded media episode 930118:MEDIA_OBS:68, compare observed weekly "
+            "sales before, during, and after. Clearly explain what we cannot conclude."
+        ),
+        ("before", "during", "not"),
+        True,
     ),
     (
-        "MVP-06-recommendation",
-        "Recommend defensible next actions for the strongest and weakest comparable "
-        "media episodes using the scorecard actions and uncertainty.",
-        ("retest", "redesign"),
+        "MVP-06-coupons",
+        (
+            "Find a coupon campaign with redemptions and show its targeting, reach, "
+            "eligible purchase, and confident redemption funnel."
+        ),
+        ("target", "reach", "redemption"),
+        True,
+    ),
+    (
+        "MVP-07-segments",
+        "Compare observed sales across income segments in weeks 10 to 20.",
+        ("income", "sales"),
+        True,
+    ),
+    (
+        "MVP-08-refusal",
+        "Which promotion caused the most incremental sales and cannibalization?",
+        ("cannot", "descriptive"),
+        False,
     ),
 )
 
@@ -58,7 +78,7 @@ async def evaluate() -> list[dict[str, object]]:
     results = []
     output = ROOT / "artifacts" / "copilot" / "evaluation.json"
     output.parent.mkdir(parents=True, exist_ok=True)
-    for case_id, question, expected_terms in CASES:
+    for case_id, question, expected_terms, query_required in CASES:
         copilot = Copilot(replace(Settings.from_env(), max_turns=6))
         try:
             answer = await copilot.ask(question)
@@ -66,9 +86,12 @@ async def evaluate() -> list[dict[str, object]]:
             lowered = answer.lower()
             passed = (
                 "Copilot error:" not in answer
-                and "execute_python" in tools
                 and len(answer) > 80
                 and all(term in lowered for term in expected_terms)
+                and (not query_required or "execute_python" in tools)
+                and (query_required or "execute_python" not in tools)
+                and tools.count("load_skill") <= 2
+                and (not query_required or "|" in answer)
             )
             item = {
                 "id": case_id,

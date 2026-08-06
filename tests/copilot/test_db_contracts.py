@@ -3,10 +3,23 @@ from pathlib import Path
 from promo_intelligence.setup_copilot_db import APPROVED_RELATIONS
 
 
-def test_copilot_contracts_keep_causal_and_margin_guards() -> None:
+def test_copilot_contracts_are_descriptive_only() -> None:
     sql = Path("sql/copilot/01_contracts.sql").read_text(encoding="utf-8")
-    assert "false AS estimated_causal_effect" in sql
-    assert "PLACEHOLDER_NOT_ACTUAL_COGS" in sql
-    assert "ON CONFLICT (sub_commodity_key) DO NOTHING" in sql
-    assert "copilot_promotion_lifecycle" in APPROVED_RELATIONS
-    assert "copilot_subcommodity_margins" in APPROVED_RELATIONS
+    expected = {
+        "copilot_data_overview",
+        "copilot_product_catalog",
+        "copilot_product_week_sales",
+        "copilot_store_week_sales",
+        "copilot_hierarchy_week_sales",
+        "copilot_media_product_week",
+        "copilot_media_episode_weeks",
+        "copilot_media_episode_summary",
+        "copilot_coupon_campaign_summary",
+        "copilot_demographic_week_sales",
+    }
+    assert set(APPROVED_RELATIONS) == expected
+    assert "DESCRIPTIVE_RECORDED_MEDIA_NOT_CAUSAL" in sql
+    assert "Observed before/during/after comparison" in sql
+    assert "counterfactual_sales" not in sql
+    assert "incremental_revenue" not in sql
+    assert "copilot_subcommodity_margins" not in APPROVED_RELATIONS

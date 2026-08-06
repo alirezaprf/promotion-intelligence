@@ -15,7 +15,8 @@ def test_agent_exposes_only_two_tools() -> None:
 
 def test_activity_stream_yields_progress_before_answer() -> None:
     class FakeCopilot:
-        trace = []
+        def __init__(self) -> None:
+            self.trace = []
 
         async def stream(self, message, history):
             yield "tool", ""
@@ -36,7 +37,8 @@ def test_activity_stream_yields_progress_before_answer() -> None:
 
 def test_activity_stream_replaces_partial_answer_on_error() -> None:
     class FakeCopilot:
-        trace = []
+        def __init__(self) -> None:
+            self.trace = []
 
         async def stream(self, message, history):
             yield "delta", "partial"

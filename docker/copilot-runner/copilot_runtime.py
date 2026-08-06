@@ -11,16 +11,17 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import psycopg2
 
-
 APPROVED_RELATIONS = {
-    "copilot_promotion_lifecycle",
-    "copilot_subcommodity_margins",
-    "model_cannibalization_episode_diagnostics",
-    "model_coupon_campaign_funnel",
-    "model_coupon_redemption_events",
-    "model_media_episode_scorecards",
-    "model_product_week_counterfactuals",
-    "model_subcommodity_counterfactuals",
+    "copilot_coupon_campaign_summary",
+    "copilot_data_overview",
+    "copilot_demographic_week_sales",
+    "copilot_hierarchy_week_sales",
+    "copilot_media_episode_summary",
+    "copilot_media_episode_weeks",
+    "copilot_media_product_week",
+    "copilot_product_catalog",
+    "copilot_product_week_sales",
+    "copilot_store_week_sales",
 }
 
 
@@ -37,7 +38,11 @@ def _validate_sql(statement: str) -> None:
         )
     }
     if not relations or not relations.issubset(APPROVED_RELATIONS):
-        raise ValueError("Query references a relation outside the approved allowlist")
+        raise ValueError(
+            "Use only fully qualified approved names such as "
+            "analytics.copilot_data_overview; do not query information_schema "
+            "or use an unqualified view name"
+        )
 
 
 def query(

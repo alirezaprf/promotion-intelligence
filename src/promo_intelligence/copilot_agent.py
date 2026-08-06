@@ -16,8 +16,8 @@ from agents import (
     ModelSettings,
     OpenAIChatCompletionsModel,
     RawResponsesStreamEvent,
-    Runner,
     RunItemStreamEvent,
+    Runner,
     function_tool,
     set_tracing_disabled,
 )
@@ -67,7 +67,7 @@ class Copilot:
             return json.dumps(result)
 
         self.agent = Agent(
-            name="Promotion Intelligence Copilot",
+            name="Retail Data Copilot",
             instructions=system_prompt(),
             model=OpenAIChatCompletionsModel(
                 model=self.settings.model, openai_client=self.client
@@ -122,7 +122,7 @@ class Copilot:
                 max_turns=self.settings.max_turns,
             )
             return str(result.final_output) + self._details()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - provider/tool boundary
             error = str(exc)
             for secret in (self.settings.api_key, self.settings.db_password):
                 error = error.replace(secret, "[REDACTED]")
@@ -155,7 +155,7 @@ class Copilot:
             if not has_answer_delta and result.final_output is not None:
                 yield "delta", str(result.final_output)
             yield "done", self._details()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - streaming provider/tool boundary
             error = str(exc)
             for secret in (self.settings.api_key, self.settings.db_password):
                 error = error.replace(secret, "[REDACTED]")
@@ -237,8 +237,8 @@ def main() -> None:
         copilot = Copilot()
         try:
             answer = await copilot.ask(
-                "Load the data dictionary, then use Python/SQL to count the media "
-                "episode scorecards. Reply with the count and the causal caveat."
+                "Load the data dictionary, then use Python/SQL to summarize the "
+                "dataset coverage in a simple Markdown table."
             )
             print(answer)
             print(json.dumps({"tools": [item["tool"] for item in copilot.trace]}))
