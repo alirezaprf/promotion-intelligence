@@ -19,7 +19,7 @@ the next task starts.
   prerequisite check, and durable implementation checklist.
 - [x] **Task 1 — Database contracts:** before/during/after promotion summary,
   placeholder sub-commodity margins, and restricted copilot database access.
-- [ ] **Task 2 — Agent guidance:** configuration, skill catalog, skill files,
+- [x] **Task 2 — Agent guidance:** configuration, skill catalog, skill files,
   system prompt, and the safe `load_skill` tool.
 - [ ] **Task 3 — Code mode:** reusable Docker runner, bounded Python execution,
   read-only SQL helper, counterfactual access, and artifact collection.
