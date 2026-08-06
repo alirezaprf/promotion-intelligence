@@ -53,7 +53,7 @@ identification assumptions and diagnostics support that language.
 | 8H | Test untreated-store control model | ➖ Deferred | recovery gate already met |
 | 8I | Select defensible recovery approach | ✅ Done | taskcheck: READY |
 | 8J | Build separate sub-commodity-week baseline | ✅ Done | taskcheck: READY |
-| 9 | Estimate promotion lift and uncertainty | ⬜ Not started | taskcheck required |
+| 9 | Estimate promotion lift and uncertainty | ✅ Done | taskcheck: READY |
 | 10 | Analyze household coupon campaigns | ⬜ Not started | taskcheck required |
 | 11 | Measure potential cannibalization | ⬜ Not started | taskcheck required |
 | 12 | Build campaign scorecards and final report | ⬜ Not started | taskcheck required |
@@ -384,6 +384,26 @@ Apply the frozen product-week baseline to promotion and washout episodes. Export
 actual, forecasted counterfactual, incremental revenue, lift percentage, history
 coverage, and empirical residual intervals. Do not fabricate margin, cost,
 profit, ROI, units, inventory, or causal certainty when inputs are unavailable.
+
+## Step 9 checkpoint
+
+Run `promotion-effects-20260806T070047Z-3076db8a2c` applied the frozen 13-week
+product median to all 7,776 observed product-weeks. It identified 693 contiguous
+product-level media episodes and calibrated 5th/95th residual bounds of
+-60/+40 sales-value units from 121 covered normal validation rows. Empirical
+week-level interval coverage was 92.6%.
+
+| Episode status | Episodes | Use |
+|---|---:|---|
+| Full coverage | 241 | ✅ Scorecard eligible |
+| Partial coverage | 34 | ⚠️ Show with warning |
+| Not estimable | 418 | ❌ No effect claim |
+
+The 275 episodes with at least one estimable row have forecasted incremental
+revenue of 42,462.31 in dataset sales-value units. This is not profit or proven
+causal lift. The bounds are sums of calibrated week-level residual bounds, not
+formal episode-level confidence intervals. Partial store exposure remains
+explicit on every week.
 
 ### Step 10 — household coupon diagnostics
 

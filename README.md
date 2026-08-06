@@ -222,6 +222,17 @@ The selected 13-week median is stored in
 `analytics.model_subcommodity_selection`. It is only for full
 department/commodity/sub-commodity predictions and portfolio diagnostics.
 
+Build frozen product-week promotion effects and empirical intervals:
+
+```powershell
+python -m promo_intelligence.build_promotion_effects
+```
+
+Outputs are materialized in `analytics.model_product_week_effects` and
+`analytics.model_product_media_episode_effects`. They are labeled forecasted
+counterfactual effects; unavailable margin/cost means profit and ROI are null
+with an explicit economics status.
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):

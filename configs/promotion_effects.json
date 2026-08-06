@@ -1,0 +1,10 @@
+{
+  "grain": "product_week_known_media",
+  "method": "rolling_median_13_product_week",
+  "history_window_weeks": 13,
+  "minimum_history": 2,
+  "residual_lower_quantile": 0.05,
+  "residual_upper_quantile": 0.95,
+  "calibration_folds": ["validation_1", "validation_2"],
+  "washout_weeks": 2
+}
