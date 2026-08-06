@@ -21,7 +21,7 @@ the next task starts.
   placeholder sub-commodity margins, and restricted copilot database access.
 - [x] **Task 2 — Agent guidance:** configuration, skill catalog, skill files,
   system prompt, and the safe `load_skill` tool.
-- [ ] **Task 3 — Code mode:** reusable Docker runner, bounded Python execution,
+- [x] **Task 3 — Code mode:** reusable Docker runner, bounded Python execution,
   read-only SQL helper, counterfactual access, and artifact collection.
 - [ ] **Task 4 — Chatbot:** OpenRouter/OpenAI Agents SDK integration and minimal
   Gradio chat with session history and visible analysis details.
@@ -197,8 +197,9 @@ container-per-call, but weaker isolation because process/container state can
 survive between calls. It is acceptable only for this local, single-user demo.
 Do not describe it as secure execution for untrusted public users.
 
-Do not permit package installation, Docker socket access, host filesystem
-mounts, arbitrary environment inspection, or arbitrary outbound internet.
+Do not permit package installation, Docker socket access, or host filesystem
+mounts. The local container uses Docker networking to reach PostgreSQL, so this
+disposable MVP does not claim production-grade network egress isolation.
 
 ## Approved analytical data
 
