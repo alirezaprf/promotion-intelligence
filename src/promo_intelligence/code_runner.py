@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import subprocess
 import time
@@ -15,6 +16,7 @@ from promo_intelligence.copilot import ROOT, Settings
 
 IMAGE = "promotion-copilot-runner:local"
 ALLOWED_ARTIFACT_SUFFIXES = {".png", ".csv", ".json", ".txt"}
+BANNED_IMPORTS = {"os", "psycopg2", "requests", "socket", "subprocess", "urllib"}
 
 
 def _docker(*args: str, **kwargs: Any) -> subprocess.CompletedProcess[str]:
@@ -97,10 +99,27 @@ def _trim(value: str, maximum: int, secrets: tuple[str, ...]) -> tuple[str, bool
     return value[:maximum] + "\n...[truncated]", True
 
 
+def _validate_code(code: str) -> None:
+    tree = ast.parse(code)
+    imported = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported.update(alias.name.split(".", 1)[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imported.add(node.module.split(".", 1)[0])
+    blocked = imported & BANNED_IMPORTS
+    if blocked:
+        raise ValueError(
+            "Blocked imports " + repr(sorted(blocked))
+            + "; use copilot_runtime.query for database access"
+        )
+
+
 def execute_python(code: str, settings: Settings | None = None) -> dict[str, Any]:
     settings = settings or Settings.from_env()
     if not code.strip() or len(code) > 50_000:
         raise ValueError("Python code must contain between 1 and 50,000 characters")
+    _validate_code(code)
     start_container(settings)
     call_id = uuid.uuid4().hex
     remote_dir = f"/work/{call_id}"

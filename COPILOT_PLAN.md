@@ -23,7 +23,7 @@ the next task starts.
   system prompt, and the safe `load_skill` tool.
 - [x] **Task 3 — Code mode:** reusable Docker runner, bounded Python execution,
   read-only SQL helper, counterfactual access, and artifact collection.
-- [ ] **Task 4 — Chatbot:** OpenRouter/OpenAI Agents SDK integration and minimal
+- [x] **Task 4 — Chatbot:** OpenRouter/OpenAI Agents SDK integration and minimal
   Gradio chat with session history and visible analysis details.
 - [ ] **Task 5 — Demo verification:** fixed business questions, live provider and
   database smoke tests, startup documentation, and final MVP limitations.

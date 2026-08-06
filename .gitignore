@@ -8,6 +8,7 @@ wheels/
 
 # Virtual environments
 .venv
+.copilot-venv/
 .env
 data/*.csv
 archive-3.zip
