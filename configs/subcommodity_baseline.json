@@ -1,0 +1,11 @@
+{
+  "grain": "sub_commodity_week_known_media",
+  "candidate_windows": [4, 8, 13],
+  "minimum_history": 2,
+  "validation_folds": ["validation_1", "validation_2"],
+  "acceptance": {
+    "minimum_coverage": 0.80,
+    "maximum_wape": 0.90,
+    "maximum_absolute_bias": 0.25
+  }
+}

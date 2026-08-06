@@ -52,7 +52,7 @@ identification assumptions and diagnostics support that language.
 | 8G | Test product-week aggregate model | ✅ Done | taskcheck: READY |
 | 8H | Test untreated-store control model | ➖ Deferred | recovery gate already met |
 | 8I | Select defensible recovery approach | ✅ Done | taskcheck: READY |
-| 8J | Build separate sub-commodity-week baseline | 🚧 In progress | taskcheck required |
+| 8J | Build separate sub-commodity-week baseline | ✅ Done | taskcheck: READY |
 | 9 | Estimate promotion lift and uncertainty | ⬜ Not started | taskcheck required |
 | 10 | Analyze household coupon campaigns | ⬜ Not started | taskcheck required |
 | 11 | Measure potential cannibalization | ⬜ Not started | taskcheck required |
@@ -351,6 +351,23 @@ Do not run more validation-driven model searches. The untreated-store control
 design is deferred to a later causal-sensitivity check because it estimates a
 different retrospective quantity and is not needed to rescue forecast accuracy.
 Weeks 91–101 remain audit-only and cannot change this selection.
+
+## Step 8J checkpoint
+
+Run `subcommodity-20260806T065320Z-e1bd6a56a6` evaluated independent 4-, 8-,
+and 13-week normal-history medians across 57 full hierarchy paths. The 13-week
+median was the only candidate to pass coverage, WAPE, and bias gates in both
+validation folds.
+
+| Window | Validation 1 WAPE / coverage | Validation 2 WAPE / coverage | Decision |
+|---:|---:|---:|---|
+| 4 weeks | 0.281 / 74.1% | 0.347 / 56.9% | ❌ Coverage |
+| 8 weeks | 0.296 / 86.2% | 0.354 / 66.2% | ❌ Coverage |
+| 13 weeks | 0.295 / 93.1% | 0.343 / 84.6% | ✅ Selected |
+
+This model is frozen only for `sub_commodity_week_known_media` predictions. It
+must not replace the selected product-week model or be interpreted as individual
+product accuracy. Weeks 91–101 did not influence selection.
 
 ## Remaining MVP execution plan
 

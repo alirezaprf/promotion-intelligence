@@ -212,6 +212,16 @@ metadata is written under `artifacts/model_recovery/product_week/runs/<run-id>/r
 It predicts at product-week grain for reporting stores with known media state;
 it is not a store-level model.
 
+Build the independent sub-commodity-week rolling-median baseline:
+
+```powershell
+python -m promo_intelligence.build_subcommodity_baseline
+```
+
+The selected 13-week median is stored in
+`analytics.model_subcommodity_selection`. It is only for full
+department/commodity/sub-commodity predictions and portfolio diagnostics.
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):
