@@ -43,8 +43,8 @@ identification assumptions and diagnostics support that language.
 | 6 | Evaluate baselines and select winner | ✅ Done | taskcheck: READY |
 | 7 | Prepare ML-ready dataset without training | ✅ Done | taskcheck: READY |
 | 8A | Specify advanced-model comparison | ✅ Done | taskcheck: READY |
-| 8B | Implement leakage-safe training workflow | 🚧 In progress | taskcheck required |
-| 8C | Train candidates and select on validation | ⬜ Not started | taskcheck required |
+| 8B | Implement leakage-safe training workflow | ✅ Done | taskcheck: READY |
+| 8C | Train candidates and select on validation | 🚧 In progress | taskcheck required |
 | 8D | Evaluate frozen winner on final test | ⬜ Not started | taskcheck required |
 | 9 | Estimate promotion lift and uncertainty | ⬜ Not started | taskcheck required |
 | 10 | Analyze household coupon campaigns | ⬜ Not started | taskcheck required |
@@ -193,11 +193,19 @@ bias, and MAE on normal validation rows, including an apples-to-apples subset
 where the rolling-median baseline has coverage. The selected winner is frozen
 before final-test evaluation.
 
-## Current work: Step 8B
+## Step 8B checkpoint
 
-Implement the fold-at-a-time trainer, prediction persistence, metric reporting,
-sanity stops, and synthetic leakage tests. Do not train against PostgreSQL until
-the implementation passes taskcheck and tests.
+Implemented fold-at-a-time training for Ridge, XGBoost, and CatBoost, raw-scale
+metrics, common-row baseline comparison, artifact persistence, and explicit
+safety stops. Final-test execution remains disabled until validation selects a
+winner. All 37 tests passed, including synthetic fit/predict smoke tests for all
+three model libraries.
+
+## Current work: Step 8C
+
+Train all candidates on `validation_1` and `validation_2`, audit predictions,
+select using normal validation rows only, produce the validation report, run
+taskcheck, and commit. Stop on failed safety checks or nonsensical outputs.
 
 ## Reproducible commands
 

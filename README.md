@@ -165,6 +165,17 @@ The fold-aware, transformed but untrained ML dataset is documented in
 The leakage-safe Ridge, XGBoost, and CatBoost comparison contract is documented
 in `docs/MODEL_COMPARISON_PLAN.md`.
 
+Run validation-only model training with:
+
+```powershell
+$env:PGPASSWORD = "<database password>"
+$env:PYTHONPATH = "src"
+python -m promo_intelligence.train_model_comparison --phase validation
+```
+
+The command loads one fold at a time and writes models, row predictions,
+metrics, and the validation-only selection under `artifacts/model_comparison/`.
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):
