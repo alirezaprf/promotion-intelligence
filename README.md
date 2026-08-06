@@ -253,6 +253,24 @@ python -m promo_intelligence.build_cannibalization
 potential offset only for fully covered, single-promotion, positive-lift cases.
 All other episodes retain a reason status and a null value.
 
+Rebuild every reviewed final stage in dependency-safe order:
+
+```powershell
+$env:PGPASSWORD = "<database password>"
+$env:PYTHONPATH = "src"
+python -m promo_intelligence.pipeline --config configs/default.yaml
+```
+
+Then open the cached-output viewer:
+
+```powershell
+python -m streamlit run app.py
+```
+
+The pipeline writes the final Markdown report, media scorecard CSV, coupon
+funnel CSV, stage metadata, and pipeline metadata under `artifacts/`. It does
+not load raw transaction or causal fact tables into Python.
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):

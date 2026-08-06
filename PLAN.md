@@ -56,7 +56,7 @@ identification assumptions and diagnostics support that language.
 | 9 | Estimate promotion lift and uncertainty | ✅ Done | taskcheck: READY |
 | 10 | Analyze household coupon campaigns | ✅ Done | taskcheck: READY |
 | 11 | Measure potential cannibalization | ✅ Done | taskcheck: READY |
-| 12 | Build campaign scorecards and final report | ⬜ Not started | taskcheck required |
+| 12 | Build campaign scorecards and final report | ✅ Done | taskcheck: READY |
 
 ## Step 1 checkpoint
 
@@ -467,6 +467,36 @@ Create reproducible campaign/media-episode scorecards, confidence/status flags,
 rank only comparable estimable rows, and render a concise hackathon report with
 methods, metrics, limitations, and defensible next actions. Dashboard work is
 limited to a cached-output viewer after analytical outputs pass review.
+
+## Step 12 checkpoint
+
+Final pipeline run `2026-08-06T07:25:01.918275+00:00` rebuilt all reviewed
+downstream stages in dependency order in 11.0 seconds. Final scorecard run
+`scorecards-20260806T072501Z-8023d8d65e` preserved all 693 media episodes.
+
+| Scorecard result | Episodes |
+|---|---:|
+| Comparable and rank eligible | 190 |
+| Positive empirical range | 115 |
+| Negative empirical range | 2 |
+| Inconclusive empirical range | 124 |
+| Unknown direction / insufficient coverage | 452 |
+
+Ranking requires full counterfactual coverage and no partial store exposure.
+Lift percentage is suppressed when its denominator is smaller than the
+empirical residual scale. Recommendations are limited to controlled retests,
+redesign, or data-quality actions. Profit and ROI remain explicitly unavailable.
+
+Cached outputs:
+
+- `artifacts/scorecards/media_episode_scorecards.csv`
+- `artifacts/scorecards/coupon_campaign_funnel.csv`
+- `artifacts/reports/hackathon_mvp_report.md`
+- `artifacts/scorecards/run.json`
+- `artifacts/pipeline/run.json`
+
+The Streamlit app reads only these cached reviewed outputs; it contains no core
+analytical calculations and does not train or query raw data live.
 
 ## Reproducible commands
 

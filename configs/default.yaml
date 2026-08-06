@@ -1,0 +1,11 @@
+{
+  "pipeline_name": "promotion_intelligence_mvp",
+  "modules": [
+    "promo_intelligence.build_subcommodity_baseline",
+    "promo_intelligence.build_promotion_effects",
+    "promo_intelligence.build_coupon_diagnostics",
+    "promo_intelligence.build_cannibalization",
+    "promo_intelligence.build_scorecards"
+  ],
+  "metadata_json": "artifacts/pipeline/run.json"
+}

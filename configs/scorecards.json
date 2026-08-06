@@ -1,0 +1,7 @@
+{
+  "top_n": 10,
+  "scorecard_csv": "artifacts/scorecards/media_episode_scorecards.csv",
+  "coupon_csv": "artifacts/scorecards/coupon_campaign_funnel.csv",
+  "report_markdown": "artifacts/reports/hackathon_mvp_report.md",
+  "metadata_json": "artifacts/scorecards/run.json"
+}
