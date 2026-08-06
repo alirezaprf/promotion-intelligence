@@ -16,7 +16,7 @@ def test_modeling_sql_runs_in_numbered_order() -> None:
 
     assert names == sorted(names)
     assert names[0] == "00_preflight.sql"
-    assert names[-1] == "13_validate_baselines.sql"
+    assert names[-1] == "15_validate_baseline_evaluation.sql"
 
 
 def test_config_rejects_future_ranking_boundary(tmp_path) -> None:
@@ -231,3 +231,27 @@ def test_observed_ewm_ignores_null_target_weights() -> None:
             )"""
     assert denominator_guard in baselines
     assert baselines.count("WHERE h.sales IS NOT NULL") >= 6
+
+
+def test_baseline_selection_never_uses_final_test_or_promo_rows() -> None:
+    evaluation = (default_sql_dir() / "14_evaluate_baselines.sql").read_text(
+        encoding="utf-8"
+    )
+    validation = (
+        default_sql_dir() / "15_validate_baseline_evaluation.sql"
+    ).read_text(encoding="utf-8")
+
+    assert "fold.evaluation_role = 'VALIDATION'" in evaluation
+    assert "metric.segment_value = 'NORMAL'" in evaluation
+    assert "metric.history_mode = 'normal'" in evaluation
+    assert "'final_test' = ANY(selection_folds)" in validation
+
+
+def test_mase_scale_uses_exact_normal_training_weeks() -> None:
+    evaluation = (default_sql_dir() / "14_evaluate_baselines.sql").read_text(
+        encoding="utf-8"
+    )
+
+    assert "assignment.split_role = 'TRAIN'" in evaluation
+    assert "panel.normal_demand_eligible_2w" in evaluation
+    assert "previous.week_no = current.week_no - 1" in evaluation

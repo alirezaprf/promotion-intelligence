@@ -156,6 +156,9 @@ current outcomes and treatment labels from becoming counterfactual inputs.
 The transparent weekly baseline ladder is documented in `docs/BASELINES.md`.
 It creates deterministic evaluation predictions without training an ML model.
 
+Validation-only baseline selection and aggregate report export are documented in
+`docs/BASELINE_EVALUATION.md`.
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):

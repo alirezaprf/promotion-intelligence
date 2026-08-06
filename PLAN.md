@@ -35,8 +35,8 @@ identification assumptions and diagnostics support that language.
 | 3 | Create chronological backtest folds | ✅ Done | taskcheck: READY |
 | 4 | Build leakage-safe historical features | ✅ Done | taskcheck: READY |
 | 5 | Implement simple baseline ladder | ✅ Done | taskcheck: READY |
-| 6 | Evaluate baselines and select winner | 🚧 In progress | taskcheck required |
-| 7 | Prepare ML-ready dataset without training | ⬜ Not started | taskcheck required |
+| 6 | Evaluate baselines and select winner | ✅ Done | taskcheck: READY |
+| 7 | Prepare ML-ready dataset without training | 🚧 In progress | taskcheck required |
 | 8 | Train global counterfactual model | ⬜ Not started | explicit approval required |
 | 9 | Estimate promotion lift and uncertainty | ⬜ Not started | taskcheck required |
 | 10 | Analyze household coupon campaigns | ⬜ Not started | taskcheck required |
@@ -134,11 +134,31 @@ predictions with enough history   6,044,689
 The complete rebuild passed in 280.50 seconds with `work_mem=8MB`. Null target
 weeks contribute neither value nor weight to EWMs. No ML model was trained.
 
-## Current work: Step 6
+## Step 6 checkpoint
 
-Calculate leakage-safe validation metrics, coverage, bias, MASE scales, product
-and category diagnostics, and select the best normal-history baseline using only
-the two validation folds. The final test must not influence selection.
+Selected `rolling_median_13` with normal history using only normal-demand rows in
+the two validation folds. Aggregate diagnostics were exported under `artifacts/`.
+
+```text
+MASE scale rows                         24,855
+overall/period metric rows                 651
+product metric rows                      9,176
+category metric rows                     6,014
+selected validation WAPE                1.0605
+selected validation bias               -0.4792
+selected validation coverage            0.8669
+locked final-test WAPE                   1.0613
+locked final-test coverage               0.4321
+```
+
+The simple baseline is weak, which is an honest benchmark rather than a causal
+result. No ML model was trained.
+
+## Current work: Step 7
+
+Prepare a fold-aware ML dataset and feature manifest. Apply only deterministic,
+documented transformations, preserve missing numerics as null, keep training
+limited to normal-demand rows, and include no model fitting or predictions.
 
 ## Reproducible commands
 
