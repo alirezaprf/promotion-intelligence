@@ -17,7 +17,7 @@ the next task starts.
 
 - [x] **Task 0 — Bootstrap:** environment example, secret handling, local
   prerequisite check, and durable implementation checklist.
-- [ ] **Task 1 — Database contracts:** before/during/after promotion summary,
+- [x] **Task 1 — Database contracts:** before/during/after promotion summary,
   placeholder sub-commodity margins, and restricted copilot database access.
 - [ ] **Task 2 — Agent guidance:** configuration, skill catalog, skill files,
   system prompt, and the safe `load_skill` tool.
