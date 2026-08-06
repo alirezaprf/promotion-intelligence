@@ -46,31 +46,47 @@ def test_candidate_fit_predict_smoke(model_name: str) -> None:
         }
     )
     actual = np.linspace(0.0, 20.0, 30)
-    parameters = {
-        "ridge": {"alpha": 1.0, "solver": "lsqr"},
+    model_config = {
+        "ridge": {
+            "target_scale": "signed_log1p",
+            "parameters": {"alpha": 1.0, "solver": "lsqr"},
+        },
         "xgboost": {
-            "objective": "reg:absoluteerror",
-            "n_estimators": 3,
-            "max_depth": 2,
-            "n_jobs": 1,
+            "target_scale": "raw_nonnegative",
+            "parameters": {
+                "objective": "reg:tweedie",
+                "tweedie_variance_power": 1.3,
+                "n_estimators": 3,
+                "max_depth": 2,
+                "n_jobs": 1,
+            },
         },
         "catboost": {
-            "loss_function": "MAE",
-            "iterations": 3,
-            "depth": 2,
-            "verbose": False,
-            "allow_writing_files": False,
+            "target_scale": "raw_nonnegative",
+            "parameters": {
+                "loss_function": "Tweedie:variance_power=1.3",
+                "iterations": 3,
+                "depth": 2,
+                "verbose": False,
+                "allow_writing_files": False,
+            },
         },
     }[model_name]
     model = fit_candidate(
         model_name,
         features,
-        signed_log1p(actual),
+        (
+            signed_log1p(actual)
+            if model_config["target_scale"] == "signed_log1p"
+            else actual
+        ),
         spec,
-        parameters,
+        model_config["parameters"],
         random_seed=42,
     )
-    predictions = predict_raw(model, features)
+    predictions = predict_raw(
+        model, features, target_scale=model_config["target_scale"]
+    )
     assert predictions.shape == actual.shape
     assert np.isfinite(predictions).all()
 

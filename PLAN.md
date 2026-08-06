@@ -207,6 +207,11 @@ Train all candidates on `validation_1` and `validation_2`, audit predictions,
 select using normal validation rows only, produce the validation report, run
 taskcheck, and commit. Stop on failed safety checks or nonsensical outputs.
 
+The first attempt stopped safely before selection because CatBoost with an MAE
+signed-log target produced 50.7% negative raw predictions on `validation_1`.
+The retry keeps Ridge as the signed-log reference and uses Tweedie loss on raw
+nonnegative revenue for XGBoost and CatBoost. The data and folds are unchanged.
+
 ## Reproducible commands
 
 ```powershell

@@ -62,6 +62,15 @@ def load_config(path: Path) -> dict[str, Any]:
         raise ValueError("Final-test fold must remain final_test")
     if set(MODEL_NAMES) - set(config):
         raise ValueError("Configuration is missing one or more required models")
+    for model_name in MODEL_NAMES:
+        model_config = config[model_name]
+        if model_config.get("target_scale") not in {
+            "signed_log1p",
+            "raw_nonnegative",
+        }:
+            raise ValueError(f"Invalid target scale for {model_name}")
+        if not isinstance(model_config.get("parameters"), dict):
+            raise ValueError(f"Missing parameter mapping for {model_name}")
     return config
 
 
@@ -368,20 +377,33 @@ def run_validation(
         evaluation = load_fold_frame(connection, fold_id, spec, training=False)
         train_features = prepare_frame(training, spec)
         evaluation_features = prepare_frame(evaluation, spec)
-        train_target = training["target_sales_signed_log1p"].to_numpy(dtype=np.float64)
         train_actual = training["target_sales"].to_numpy(dtype=np.float64)
         metrics.append(score_baseline(evaluation, fold_id))
         for model_name in MODEL_NAMES:
             model_started = time.perf_counter()
+            model_config = config[model_name]
+            target_scale = model_config["target_scale"]
+            if target_scale == "raw_nonnegative":
+                if (train_actual < 0).any():
+                    raise PredictionSafetyError(
+                        f"{model_name}/{fold_id}: Tweedie target contains returns"
+                    )
+                train_target = train_actual
+            else:
+                train_target = training["target_sales_signed_log1p"].to_numpy(
+                    dtype=np.float64
+                )
             model = fit_candidate(
                 model_name,
                 train_features,
                 train_target,
                 spec,
-                config[model_name],
+                model_config["parameters"],
                 config["random_seed"],
             )
-            raw_predictions = predict_raw(model, evaluation_features)
+            raw_predictions = predict_raw(
+                model, evaluation_features, target_scale=target_scale
+            )
             predictions, audit = apply_prediction_policy(
                 raw_predictions,
                 train_actual,
@@ -418,6 +440,7 @@ def run_validation(
                     "model_name": model_name,
                     "train_rows": len(training),
                     "evaluation_rows": len(evaluation),
+                    "target_scale": target_scale,
                     "runtime_seconds": round(time.perf_counter() - model_started, 3),
                     "model_path": str(model_path.resolve()),
                     "prediction_path": str(prediction_path.resolve()),

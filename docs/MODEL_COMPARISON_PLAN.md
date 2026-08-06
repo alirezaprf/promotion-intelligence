@@ -9,13 +9,16 @@ more accurately than the selected `rolling_median_13` baseline?
 
 | Candidate | Inputs | Fold-local preparation |
 |---|---|---|
-| Ridge | 27 manifest features | median imputation, missing indicators, one-hot categories, scaling |
-| XGBoost | 27 manifest features | median imputation, missing indicators, one-hot categories |
-| CatBoost | 27 manifest features | native categories and numerical null handling |
+| Ridge | 27 manifest features | signed-log target; median imputation, missing indicators, one-hot categories, scaling |
+| XGBoost | 27 manifest features | raw revenue with Tweedie loss; median imputation, missing indicators, one-hot categories |
+| CatBoost | 27 manifest features | raw revenue with Tweedie loss; native categories and numerical null handling |
 | Rolling median | existing selected prediction | no retraining; comparison benchmark |
 
-All ML candidates predict the signed-`log1p` revenue target. Predictions are
-converted back to raw revenue before metrics are calculated.
+Ridge predicts the signed-`log1p` revenue target. The two boosted candidates use
+Tweedie loss on raw nonnegative revenue because product-store demand is
+zero-heavy. Every prediction is evaluated in raw revenue units. A Tweedie run
+fails explicitly if a training fold contains negative revenue; raw data is never
+silently modified.
 
 ## Leakage barriers
 

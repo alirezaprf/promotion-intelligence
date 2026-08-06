@@ -137,9 +137,15 @@ def fit_candidate(
     raise ValueError(f"Unsupported model: {model_name}")
 
 
-def predict_raw(model: Any, features: pd.DataFrame) -> np.ndarray:
-    transformed = np.asarray(model.predict(features), dtype=np.float64)
-    return inverse_signed_log1p(transformed)
+def predict_raw(
+    model: Any, features: pd.DataFrame, *, target_scale: str
+) -> np.ndarray:
+    predictions = np.asarray(model.predict(features), dtype=np.float64)
+    if target_scale == "signed_log1p":
+        return inverse_signed_log1p(predictions)
+    if target_scale == "raw_nonnegative":
+        return predictions
+    raise ValueError(f"Unsupported target scale: {target_scale}")
 
 
 def save_model(model_name: str, model: Any, path_without_suffix: Path) -> Path:
