@@ -112,6 +112,21 @@ uv run python -m promo_intelligence.pipeline --config configs/default.yaml
 uv run pytest
 ```
 
+## PostgreSQL transaction enrichment
+
+Build the reusable, memory-bounded enriched transaction layer from `raw.*`:
+
+```powershell
+$env:PGPASSWORD = "<database password>"
+uv run python -m promo_intelligence.build_enriched_transactions
+```
+
+The workflow is defined in `sql/enrichment/`, runs large joins entirely inside
+PostgreSQL, and creates `analytics.transactions_enriched`,
+`analytics.counterfactual_weekly_panel`, plus the one-row
+`analytics.enrichment_validation` audit. See
+`docs/TRANSACTION_ENRICHMENT.md` for field definitions and safety guarantees.
+
 Do not depend on a GPU. The primary path should run on a normal laptop.
 
 ## Data exploration
