@@ -117,3 +117,20 @@ The accepted baseline applies only to observed product-weeks across reporting
 stores with known media state. Evidence is limited to 140 fully normal
 validation rows across 42 products; absent product-weeks are excluded rather
 than assumed to have zero demand.
+
+## Final recovery decision
+
+Freeze `rolling_median_13_product_week` for the hackathon MVP. Stop additional
+validation model searches to avoid overfitting the 140-row validation sample.
+Defer the untreated-store design to causal sensitivity analysis: it uses
+same-week control outcomes, so it is a different retrospective estimator rather
+than a replacement forecast model.
+
+Every downstream prediction must carry these labels:
+
+- grain: `product_week_known_media`
+- method: `forecasted counterfactual`
+- history requirement: at least two fully normal observations in 13 weeks
+- population: observed product-weeks across reporting known-media stores
+- missing policy: absent product-weeks are unknown, not zero
+- evidence warning: validation covers 140 rows across 42 products

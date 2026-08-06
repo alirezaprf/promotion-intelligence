@@ -207,6 +207,11 @@ python -m promo_intelligence.build_product_week_features
 python -m promo_intelligence.train_product_week_models
 ```
 
+The selected recovery MVP is `rolling_median_13_product_week`. Its complete run
+metadata is written under `artifacts/model_recovery/product_week/runs/<run-id>/run.json`.
+It predicts at product-week grain for reporting stores with known media state;
+it is not a store-level model.
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):

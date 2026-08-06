@@ -48,10 +48,10 @@ identification assumptions and diagnostics support that language.
 | 8C | Train candidates and select on validation | ✅ Done | taskcheck: READY |
 | 8D | Evaluate frozen winner on final test | ⚠️ Rejected | safety stop: weak accuracy/coverage |
 | 8E | Diagnose predictability and candidate grains | ✅ Done | taskcheck: READY |
-| 8F | Test richer store-level hurdle model | ❌ Rejected | taskcheck required |
-| 8G | Test product-week aggregate model | ✅ Done | taskcheck required |
-| 8H | Test untreated-store control model | ⬜ Not started | taskcheck required |
-| 8I | Select defensible recovery approach | ⬜ Not started | taskcheck required |
+| 8F | Test richer store-level hurdle model | ❌ Rejected | taskcheck: READY |
+| 8G | Test product-week aggregate model | ✅ Done | taskcheck: READY |
+| 8H | Test untreated-store control model | ➖ Deferred | recovery gate already met |
+| 8I | Select defensible recovery approach | ✅ Done | taskcheck: READY |
 | 9 | Estimate promotion lift and uncertainty | ⬜ Not started | taskcheck required |
 | 10 | Analyze household coupon campaigns | ⬜ Not started | taskcheck required |
 | 11 | Measure potential cannibalization | ⬜ Not started | taskcheck required |
@@ -337,6 +337,19 @@ fixed MVP gate. This is a limited product-level result: only 140 fully normal
 validation rows across 42 products, covering observed product-weeks from
 reporting stores with known media state. Missing product-weeks are excluded,
 not converted to zero.
+
+## Step 8I selection
+
+Freeze `rolling_median_13_product_week` as the hackathon MVP counterfactual.
+Its estimand is weekly product revenue across observed, reporting stores with
+known media state—not store-level demand. Use only prior fully normal weeks,
+require at least two observations in the prior 13 calendar weeks, and attach a
+coverage/scope status to every prediction.
+
+Do not run more validation-driven model searches. The untreated-store control
+design is deferred to a later causal-sensitivity check because it estimates a
+different retrospective quantity and is not needed to rescue forecast accuracy.
+Weeks 91–101 remain audit-only and cannot change this selection.
 
 ## Reproducible commands
 
