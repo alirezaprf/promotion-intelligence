@@ -54,7 +54,7 @@ identification assumptions and diagnostics support that language.
 | 8I | Select defensible recovery approach | ✅ Done | taskcheck: READY |
 | 8J | Build separate sub-commodity-week baseline | ✅ Done | taskcheck: READY |
 | 9 | Estimate promotion lift and uncertainty | ✅ Done | taskcheck: READY |
-| 10 | Analyze household coupon campaigns | ⬜ Not started | taskcheck required |
+| 10 | Analyze household coupon campaigns | ✅ Done | taskcheck: READY |
 | 11 | Measure potential cannibalization | ⬜ Not started | taskcheck required |
 | 12 | Build campaign scorecards and final report | ⬜ Not started | taskcheck required |
 
@@ -410,6 +410,30 @@ explicit on every week.
 Keep household targeting, coupon eligibility, and redemption separate from the
 store-media counterfactual. Produce campaign-level targeted/reached/redeemed
 counts and ambiguity flags without assigning uncertain redemptions as facts.
+
+## Step 10 checkpoint
+
+Run `coupon-funnel-20260806T070517Z-ffc5316cc7` preserved all 30 campaigns and
+2,318 raw redemption events. It classified 1,570 events as confidently matched,
+433 as ambiguous, and 315 as unmatched.
+
+```text
+7,208 targeted households
+  ↓
+7,056 reached households
+  ↓
+5,581 eligible-product purchasing households
+
+2,318 separately recorded redemption events
+  ↓ attribution against transaction candidates
+1,570 confident / 433 ambiguous / 315 unmatched events
+
+723 households had at least one confidently matched redemption
+```
+
+All 30 campaigns had recorded redemptions; 24 contained at least one ambiguous
+or unmatched event. These are descriptive coupon-funnel statistics, not
+incremental sales or evidence that targeting caused purchase/redemption.
 
 ### Step 11 — potential cannibalization
 

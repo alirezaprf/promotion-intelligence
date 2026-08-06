@@ -233,6 +233,16 @@ Outputs are materialized in `analytics.model_product_week_effects` and
 counterfactual effects; unavailable margin/cost means profit and ROI are null
 with an explicit economics status.
 
+Build the separate household coupon funnel:
+
+```powershell
+python -m promo_intelligence.build_coupon_diagnostics
+```
+
+Use `analytics.model_coupon_campaign_funnel` for targeted, reached, eligible,
+and redemption counts. Ambiguous and unmatched redemptions remain separate;
+this table is descriptive and is never joined into media-effect estimates.
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):
