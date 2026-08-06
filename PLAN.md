@@ -44,8 +44,8 @@ identification assumptions and diagnostics support that language.
 | 7 | Prepare ML-ready dataset without training | ✅ Done | taskcheck: READY |
 | 8A | Specify advanced-model comparison | ✅ Done | taskcheck: READY |
 | 8B | Implement leakage-safe training workflow | ✅ Done | taskcheck: READY |
-| 8C | Train candidates and select on validation | 🚧 In progress | taskcheck required |
-| 8D | Evaluate frozen winner on final test | ⬜ Not started | taskcheck required |
+| 8C | Train candidates and select on validation | ✅ Done | taskcheck: READY |
+| 8D | Evaluate frozen winner on final test | 🚧 In progress | taskcheck required |
 | 9 | Estimate promotion lift and uncertainty | ⬜ Not started | taskcheck required |
 | 10 | Analyze household coupon campaigns | ⬜ Not started | taskcheck required |
 | 11 | Measure potential cannibalization | ⬜ Not started | taskcheck required |
@@ -211,6 +211,22 @@ The first attempt stopped safely before selection because CatBoost with an MAE
 signed-log target produced 50.7% negative raw predictions on `validation_1`.
 The retry keeps Ridge as the signed-log reference and uses Tweedie loss on raw
 nonnegative revenue for XGBoost and CatBoost. The data and folds are unchanged.
+
+The retry completed all six fits without a safety failure. On common normal
+validation rows, the baseline WAPE was 1.0605 versus 1.1331 for Ridge, 1.2797
+for CatBoost, and 1.2948 for XGBoost. Ridge was the best advanced candidate but
+was 6.84% worse than the baseline and failed fold-stability acceptance, so
+`rolling_median_13` remains selected. Final-test rows were not accessed.
+
+Run `validation-20260806T051544Z-4cb9a0a5dc` completed in 217.4 seconds. All 39
+tests passed, and the reproducible validation report is written to
+`artifacts/reports/model_validation_report.md`.
+
+## Current work: Step 8D
+
+Evaluate the frozen `rolling_median_13` winner once on final-test weeks 91–101,
+report its coverage and errors without comparing or selecting advanced models,
+then close Step 8.
 
 ## Reproducible commands
 

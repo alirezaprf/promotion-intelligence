@@ -176,6 +176,12 @@ python -m promo_intelligence.train_model_comparison --phase validation
 The command loads one fold at a time and writes models, row predictions,
 metrics, and the validation-only selection under `artifacts/model_comparison/`.
 
+Render the selected validation run without retraining:
+
+```powershell
+python -m promo_intelligence.report_model_comparison
+```
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):
