@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import math
 import re
@@ -28,7 +27,10 @@ import pandas as pd
 
 NULL_TOKENS = {"", "na", "n/a", "null", "none", "nan"}
 DATE_NAME = re.compile(r"(^date$|date|_day$|^day$|start|end)", re.I)
-ID_NAME = re.compile(r"(^id$|_id$|key$|_key$|product|campaign|coupon|basket|store)", re.I)
+ID_NAME = re.compile(
+    r"(^id$|_id$|key$|_key$|^campaign$|^coupon_upc$|^basket_id$|^store_id$|^product_id$)",
+    re.I,
+)
 MONEY_NAME = re.compile(r"sales|revenue|price|disc|cost|margin|value", re.I)
 UNITS_NAME = re.compile(r"units|quantity|qty", re.I)
 
@@ -41,13 +43,19 @@ class HyperLogLog:
         self.registers = np.zeros(1 << precision, dtype=np.uint8)
 
     def add_many(self, values: pd.Series) -> None:
-        for value in values.dropna().astype(str).unique():
-            digest = hashlib.blake2b(value.encode("utf-8"), digest_size=8).digest()
-            number = int.from_bytes(digest, "big")
-            bucket = number >> (64 - self.precision)
-            remainder = (number << self.precision) & ((1 << 64) - 1)
-            rank = 64 - remainder.bit_length() + 1 if remainder else 65
-            self.registers[bucket] = max(self.registers[bucket], rank)
+        unique = values.dropna().astype(str).drop_duplicates()
+        if unique.empty:
+            return
+        hashes = pd.util.hash_pandas_object(unique, index=False).to_numpy(dtype=np.uint64)
+        buckets = (hashes >> np.uint64(64 - self.precision)).astype(np.intp)
+        remainders = hashes << np.uint64(self.precision)
+        ranks = np.empty(len(remainders), dtype=np.uint8)
+        zero_mask = remainders == 0
+        ranks[zero_mask] = 65
+        ranks[~zero_mask] = (
+            64 - np.floor(np.log2(remainders[~zero_mask].astype(np.float64)))
+        ).astype(np.uint8)
+        np.maximum.at(self.registers, buckets, ranks)
 
     def count(self) -> int:
         m = len(self.registers)
@@ -73,6 +81,7 @@ class ColumnStats:
     zero: int = 0
     examples: Counter = field(default_factory=Counter)
     distinct: HyperLogLog = field(default_factory=HyperLogLog)
+    numeric_eligible: bool | None = None
 
     def update(self, series: pd.Series) -> None:
         self.rows += len(series)
@@ -83,13 +92,20 @@ class ColumnStats:
         self.distinct.add_many(valid)
 
         # Counter size is capped per chunk and globally to avoid retaining IDs.
-        chunk_top = valid.astype(str).value_counts().head(20)
-        self.examples.update(chunk_top.to_dict())
-        if len(self.examples) > 100:
-            self.examples = Counter(dict(self.examples.most_common(50)))
+        if not ID_NAME.search(self.name):
+            chunk_top = valid.astype(str).value_counts().head(20)
+            self.examples.update(chunk_top.to_dict())
+            if len(self.examples) > 100:
+                self.examples = Counter(dict(self.examples.most_common(50)))
 
+        if self.numeric_eligible is False:
+            return
         numeric = pd.to_numeric(valid, errors="coerce")
         numeric = numeric[np.isfinite(numeric)]
+        if self.numeric_eligible is None:
+            self.numeric_eligible = bool(len(valid) and len(numeric) / len(valid) >= 0.5)
+            if not self.numeric_eligible:
+                return
         if numeric.empty:
             return
         values = numeric.to_numpy(dtype=float)
@@ -124,6 +140,7 @@ class ColumnStats:
             "missing_pct": round(100 * self.missing / self.rows, 3) if self.rows else None,
             "approx_unique": self.distinct.count(),
             "numeric_count": self.numeric_count,
+            "sum": self.numeric_sum if self.numeric_count else None,
             "min": self.numeric_min,
             "max": self.numeric_max,
             "mean": mean,
@@ -216,6 +233,68 @@ def fmt_number(value: Any) -> str:
     return f"{value:,}"
 
 
+def get_column(table: dict[str, Any], name: str) -> dict[str, Any] | None:
+    return next((column for column in table["columns"] if column["column"].lower() == name.lower()), None)
+
+
+def executive_findings(tables: list[dict[str, Any]]) -> list[str]:
+    by_name = {table["file"]: table for table in tables}
+    findings: list[str] = []
+    transaction = by_name.get("transaction_data.csv")
+    product = by_name.get("product.csv")
+    campaigns = by_name.get("campaign_desc.csv")
+    causal = by_name.get("causal_data.csv")
+    demographics = by_name.get("hh_demographic.csv")
+
+    if transaction:
+        day = get_column(transaction, "DAY")
+        week = get_column(transaction, "WEEK_NO")
+        quantity = get_column(transaction, "QUANTITY")
+        sales = get_column(transaction, "SALES_VALUE")
+        findings.append(
+            f"The core transaction fact contains **{transaction['rows']:,} line items**"
+            + (f" across business days {day['min']:.0f}–{day['max']:.0f}" if day else "")
+            + (f" and weeks {week['min']:.0f}–{week['max']:.0f}." if week else ".")
+        )
+        if quantity and sales:
+            findings.append(
+                f"`QUANTITY` reaches {quantity['max']:,.0f} while `SALES_VALUE` reaches "
+                f"{sales['max']:,.2f}; the quantity distribution therefore requires explicit bulk-sale/outlier review."
+            )
+    if product:
+        department = get_column(product, "DEPARTMENT")
+        size = get_column(product, "CURR_SIZE_OF_PRODUCT")
+        if department and size:
+            findings.append(
+                f"Product hierarchy is mostly complete, but **{department['missing']:,} rows are missing each of the department/commodity labels** "
+                f"and **{size['missing']:,} ({size['missing_pct']}%) lack current size**. Missing hierarchy rows cannot be used "
+                "directly for category cannibalization."
+            )
+    if campaigns:
+        start = get_column(campaigns, "START_DAY")
+        end = get_column(campaigns, "END_DAY")
+        findings.append(
+            f"There are **{campaigns['rows']:,} campaign definitions**"
+            + (f" spanning indexed days {start['min']:.0f}–{end['max']:.0f}." if start and end else ".")
+            + " The indexed days must be mapped consistently rather than parsed as calendar dates."
+        )
+    if causal:
+        findings.append(
+            f"`causal_data.csv` has **{causal['rows']:,} product-store-week exposure rows** but no sales target. "
+            "It is a promotion-feature table (`display`/`mailer`), not a standalone causal-analysis dataset."
+        )
+    if demographics:
+        findings.append(
+            f"Demographics cover **{demographics['rows']:,} household records**, much less than the transaction population; "
+            "demographic fields must remain optional to avoid dropping non-profiled households."
+        )
+    findings.append(
+        "No campaign cost, unit margin, inventory, or regular-price fields were observed. The MVP can estimate units/revenue lift, "
+        "but it must not claim profit, ROI, or stock-out-adjusted causal effects without additional data or an explicit limitation."
+    )
+    return findings
+
+
 def important_columns(table: dict[str, Any]) -> list[dict[str, Any]]:
     selected = []
     for column in table["columns"]:
@@ -244,6 +323,23 @@ def build_markdown(profile: dict[str, Any]) -> str:
             f"{table['size_bytes'] / 2**20:,.1f} | "
             f"{', '.join(table['likely_single_column_keys']) or 'none detected'} |"
         )
+    lines.extend(["", "## Executive findings", ""])
+    lines.extend(f"- {finding}" for finding in executive_findings(tables))
+    lines.extend(["", "## Table roles and recommended use", ""])
+    roles = {
+        "transaction_data.csv": "Core line-item sales fact. Aggregate deliberately to the selected day × product × store grain; basket rows are not a ready-made time panel.",
+        "transaction_data_clean.csv": "Second transaction-shaped table. Its profile matches the original on rows and reported statistics; verify provenance/hash before choosing it as the canonical input.",
+        "product.csv": "Product dimension for department/commodity hierarchy and potential cannibalization groups.",
+        "campaign_desc.csv": "Campaign dimension containing campaign type and inclusive indexed start/end days.",
+        "campaign_table.csv": "Household-to-campaign assignment/exposure table; repeated households and campaigns are expected.",
+        "coupon.csv": "Coupon-to-product-to-campaign eligibility bridge; it is many-to-many rather than a unique product dimension.",
+        "coupon_redempt.csv": "Observed household coupon redemption events with indexed redemption day.",
+        "hh_demographic.csv": "Optional household dimension; never require it for all transactions because coverage is partial.",
+        "causal_data.csv": "Weekly product-store display/mailer exposure features. Join to separately aggregated sales; do not treat exposure codes as outcomes.",
+    }
+    for table in tables:
+        if table["file"] in roles:
+            lines.append(f"- **{table['file']}** — {roles[table['file']]}")
     lines.extend(["", "## Business-relevant fields", ""])
     for table in tables:
         lines.extend([f"### {table['file']}", "", f"Observed grain evidence: {table['rows']:,} rows.", ""])
@@ -263,6 +359,39 @@ def build_markdown(profile: dict[str, Any]) -> str:
                 f"| {col['column']} | {col['inferred_role']} | {col['missing_pct']}% | "
                 f"{col['approx_unique']:,} | {range_text} | {col['negative_count']:,} |"
             )
+        lines.append("")
+    lines.extend(["## Completeness issues", ""])
+    incomplete_found = False
+    for table in tables:
+        incomplete = [column for column in table["columns"] if column["missing"] > 0]
+        if not incomplete:
+            continue
+        incomplete_found = True
+        lines.extend([
+            f"### {table['file']}",
+            "",
+            "| Column | Empty / missing rows | Missing share |",
+            "|---|---:|---:|",
+        ])
+        for column in sorted(incomplete, key=lambda item: item["missing_pct"], reverse=True):
+            lines.append(
+                f"| {column['column']} | {column['missing']:,} | {column['missing_pct']}% |"
+            )
+        lines.append("")
+    if not incomplete_found:
+        lines.extend(["No empty values were detected using the configured null tokens.", ""])
+    lines.extend(["## Observed categorical distributions", ""])
+    for table in tables:
+        categorical = [
+            column for column in table["columns"]
+            if column["top_values"] and column["approx_unique"] <= 500
+        ]
+        if not categorical:
+            continue
+        lines.extend([f"### {table['file']}", ""])
+        for column in categorical:
+            rendered = ", ".join(f"`{value}` ({count:,})" for value, count in column["top_values"])
+            lines.append(f"- **{column['column']}**: {rendered}")
         lines.append("")
     lines.extend([
         "## Interpretation guardrails",

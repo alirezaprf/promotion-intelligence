@@ -10,3 +10,5 @@ wheels/
 .venv
 data/*.csv
 archive-3.zip
+counterfactual_sales_model.pkl
+artifacts/*
