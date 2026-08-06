@@ -28,8 +28,9 @@ identification assumptions and diagnostics support that language.
 - Advanced candidates are Ridge regression, XGBoost, and CatBoost, compared
   with the selected rolling-median baseline.
 - Model selection uses normal-demand rows in validation weeks 71–90 only.
-- Final-test weeks 91–101 remain locked until one winner (which may still be the
-  simple baseline) is selected.
+- Weeks 91–101 were evaluated once after the original validation selection.
+  They are now audit-only and must never be used to choose recovery features,
+  grains, objectives, or hyperparameters.
 
 ## Steps
 
@@ -45,7 +46,12 @@ identification assumptions and diagnostics support that language.
 | 8A | Specify advanced-model comparison | ✅ Done | taskcheck: READY |
 | 8B | Implement leakage-safe training workflow | ✅ Done | taskcheck: READY |
 | 8C | Train candidates and select on validation | ✅ Done | taskcheck: READY |
-| 8D | Evaluate frozen winner on final test | 🚧 In progress | taskcheck required |
+| 8D | Evaluate frozen winner on final test | ⚠️ Rejected | safety stop: weak accuracy/coverage |
+| 8E | Diagnose predictability and candidate grains | 🚧 In progress | taskcheck required |
+| 8F | Test richer store-level hurdle model | ⬜ Not started | taskcheck required |
+| 8G | Test product-week aggregate model | ⬜ Not started | taskcheck required |
+| 8H | Test untreated-store control model | ⬜ Not started | taskcheck required |
+| 8I | Select defensible recovery approach | ⬜ Not started | taskcheck required |
 | 9 | Estimate promotion lift and uncertainty | ⬜ Not started | taskcheck required |
 | 10 | Analyze household coupon campaigns | ⬜ Not started | taskcheck required |
 | 11 | Measure potential cannibalization | ⬜ Not started | taskcheck required |
@@ -201,7 +207,7 @@ safety stops. Final-test execution remains disabled until validation selects a
 winner. All 37 tests passed, including synthetic fit/predict smoke tests for all
 three model libraries.
 
-## Current work: Step 8C
+## Step 8C checkpoint
 
 Train all candidates on `validation_1` and `validation_2`, audit predictions,
 select using normal validation rows only, produce the validation report, run
@@ -222,11 +228,49 @@ Run `validation-20260806T051544Z-4cb9a0a5dc` completed in 217.4 seconds. All 39
 tests passed, and the reproducible validation report is written to
 `artifacts/reports/model_validation_report.md`.
 
-## Current work: Step 8D
+## Step 8D checkpoint
 
-Evaluate the frozen `rolling_median_13` winner once on final-test weeks 91–101,
-report its coverage and errors without comparing or selecting advanced models,
-then close Step 8.
+The frozen `rolling_median_13` winner was evaluated once on weeks 91–101. It
+failed the practical quality gate: overall WAPE 1.0613, normal-period WAPE
+1.0720, overall bias -0.5026, overall coverage 43.2%, promotion coverage 26.7%,
+and overall MASE 1.5516. No recovery choice may use these audit-only results.
+
+## Recovery acceptance rules
+
+A recovery candidate is good enough for the MVP only when validation weeks
+71–90 show all of the following on its declared estimable population:
+
+- at least 80% coverage;
+- WAPE at or below 0.90;
+- absolute bias at or below 0.25;
+- improvement in both validation folds against the matching simple baseline;
+- finite, plausible predictions with no hidden clipping or dropped failures.
+
+Metrics from different grains or estimands must not be presented as if they were
+the same problem. If no candidate passes, report the data limitation instead of
+lowering the gate after seeing results.
+
+## Recovery experiment order
+
+1. Diagnose zeros, positive-sales density, normal-history support, volatility,
+   and baseline predictability at product-store-week, eligible active-pair, and
+   product-week grains.
+2. At the current grain, add past-only last-normal-sale, zero-streak, recency,
+   history-support, and distribution features; test a two-stage sale-probability
+   plus positive-revenue model.
+3. Test a denser product-week forecast. Its estimand is total product lift, not
+   store-level lift, and partial-store media exposure must stay explicit.
+4. Test a same-product untreated-store control estimator for retrospective
+   campaign measurement. Same-week control outcomes are allowed only for this
+   retrospective estimand and never presented as a future forecast.
+5. Prefer a hierarchical approach: store-level estimates where history passes
+   eligibility, otherwise product-level fallback with an explicit scope flag.
+
+## Current work: Step 8E
+
+Build server-side diagnostics for the candidate grains without loading raw facts
+into Python. Use validation weeks only for comparisons and keep weeks 91–101 out
+of all recovery decisions.
 
 ## Reproducible commands
 

@@ -1,0 +1,86 @@
+# Model recovery plan
+
+## Why recovery is needed
+
+At product-store-week grain, the selected baseline and all three ML candidates
+had validation WAPE above 1.0. The frozen baseline then had 43.2% overall
+coverage and 1.0613 WAPE in the audit-only final period. More tuning of the same
+design is unlikely to repair missing signal or sparse histories.
+
+## Candidate solutions
+
+| Priority | Solution | Business estimand | Why it may work | Main risk |
+|---:|---|---|---|---|
+| 1 | Eligible active pairs + hurdle model | Store-product normal revenue | Separates sale occurrence from positive amount | Covers fewer sparse pairs |
+| 2 | Product-week aggregation | Total product normal revenue | Pools stores and sharply reduces zeros | Dilutes partial-store promotions |
+| 3 | Untreated-store control estimator | Retrospective treated-store counterfactual | Captures same-week product shocks | Not available as a future forecast |
+| 4 | Hierarchical fallback | Mixed store/product scope | Uses fine grain only where supported | Requires explicit scope labels |
+
+## Stage 1: predictability diagnostics
+
+For each candidate grain, measure on weeks 10–90 only:
+
+- row count, entity count, and zero-sales rate;
+- median normal weeks per entity;
+- share of entities with at least 4, 8, and 13 normal weeks;
+- validation target coverage;
+- normal-period rolling-median WAPE and bias;
+- metrics for zero versus positive target weeks and by volume tier.
+
+Diagnostics run in PostgreSQL. Python may fetch only aggregate result tables.
+
+## Stage 2: richer store-level model
+
+Add only past-available features:
+
+- last normal sale and weeks since it occurred;
+- prior normal zero streak and positive-sale rate;
+- prior 4/8/13-week normal sums and medians;
+- number of stores carrying the product in prior weeks;
+- cold-start and history-eligibility flags.
+
+Test a hurdle design:
+
+```text
+CatBoost classifier: P(sale > 0)
+              ×
+CatBoost/Tweedie regressor: E(revenue | sale > 0)
+              =
+expected normal revenue
+```
+
+All preprocessing and both stages are fitted independently inside each training
+fold. Current-week treatment, target, and future information are forbidden.
+
+## Stage 3: product-week model
+
+Aggregate across reporting stores and retain:
+
+- total revenue and units;
+- reporting-store count and prior distribution;
+- promoted-store count and exposure share;
+- mutually exclusive normal, promotion, washout, and mixed-exposure labels.
+
+Train only on fully normal weeks. Report this as a product-level counterfactual;
+do not imply store-level effects.
+
+## Stage 4: untreated-store controls
+
+For a treated product-store-week, use only same-product stores known to be
+`NO_MEDIA` and outside washout. Calibrate treated-versus-control scale using
+earlier normal weeks. Validate with placebo treatment dates and leave-one-store-
+out normal weeks.
+
+This is a retrospective control-assisted counterfactual. Same-week control
+outcomes make it unsuitable for forecasting a future campaign before it runs.
+
+## Validation and stopping
+
+- Development and selection use weeks 71–90 only.
+- Weeks 91–101 have already been viewed and are audit-only.
+- No random splits or current/future target features.
+- Do not compare metrics across grains without naming the changed estimand.
+- Minimum acceptance: coverage ≥80%, WAPE ≤0.90, absolute bias ≤0.25, and both
+  validation folds beat their matching simple baseline.
+- Stop and report limitations if no candidate passes; do not tune to audit-only
+  final-period results.
