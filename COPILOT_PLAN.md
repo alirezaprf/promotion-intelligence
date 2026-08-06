@@ -29,6 +29,8 @@ the next task starts.
   database smoke tests, startup documentation, and final MVP limitations.
 - [x] **Task 6 — Visible activity:** stream lightweight progress and elapsed time
   in Gradio while the agent is working.
+- [x] **Task 7 — Streaming answers:** stream final-answer text while preserving
+  visible activity across skill and Python/SQL tool calls.
 
 ## Fixed decisions
 

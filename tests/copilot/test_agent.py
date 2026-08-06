@@ -17,13 +17,33 @@ def test_activity_stream_yields_progress_before_answer() -> None:
     class FakeCopilot:
         trace = []
 
-        async def ask(self, message, history):
-            await asyncio.sleep(0.01)
-            return "done"
+        async def stream(self, message, history):
+            yield "tool", ""
+            self.trace = [{"tool": "execute_python", "status": "ok"}]
+            yield "delta", "hello"
+            yield "delta", " world"
+            yield "done", "<details>trace</details>"
 
     async def collect():
         return [item async for item in activity_stream(FakeCopilot(), "hello", [])]
 
     updates = asyncio.run(collect())
     assert "Thinking" in updates[0]
-    assert updates[-1] == "done"
+    assert "Loading guidance or running analysis" in updates[1]
+    assert "hello" in updates
+    assert updates[-1] == "hello world<details>trace</details>"
+
+
+def test_activity_stream_replaces_partial_answer_on_error() -> None:
+    class FakeCopilot:
+        trace = []
+
+        async def stream(self, message, history):
+            yield "delta", "partial"
+            yield "error", "Copilot error: provider failed"
+
+    async def collect():
+        return [item async for item in activity_stream(FakeCopilot(), "hello", [])]
+
+    updates = asyncio.run(collect())
+    assert updates[-1] == "Copilot error: provider failed"
