@@ -193,6 +193,13 @@ $env:PYTHONPATH = "src"
 python -m promo_intelligence.build_recovery_diagnostics
 ```
 
+Build and test the past-only active-pair hurdle candidate:
+
+```powershell
+python -m promo_intelligence.build_store_recovery_features
+python -m promo_intelligence.train_store_hurdle
+```
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):

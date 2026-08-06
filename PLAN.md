@@ -48,8 +48,8 @@ identification assumptions and diagnostics support that language.
 | 8C | Train candidates and select on validation | ✅ Done | taskcheck: READY |
 | 8D | Evaluate frozen winner on final test | ⚠️ Rejected | safety stop: weak accuracy/coverage |
 | 8E | Diagnose predictability and candidate grains | ✅ Done | taskcheck: READY |
-| 8F | Test richer store-level hurdle model | 🚧 In progress | taskcheck required |
-| 8G | Test product-week aggregate model | ⬜ Not started | taskcheck required |
+| 8F | Test richer store-level hurdle model | ❌ Rejected | taskcheck required |
+| 8G | Test product-week aggregate model | 🚧 In progress | taskcheck required |
 | 8H | Test untreated-store control model | ⬜ Not started | taskcheck required |
 | 8I | Select defensible recovery approach | ⬜ Not started | taskcheck required |
 | 9 | Estimate promotion lift and uncertainty | ⬜ Not started | taskcheck required |
@@ -298,6 +298,26 @@ Test whether a two-stage sale-occurrence plus positive-revenue model can rescue
 the current store grain. Keep the active-pair scope fixed from weeks 10–70 and
 compare against its matching rolling-median baseline. Stop this branch if it
 cannot pass the fixed quality gate; do not tune using audit-only weeks.
+
+## Step 8F checkpoint
+
+Run `store-hurdle-20260806T060954Z-1054adf584` trained on 172,234/186,714
+active-pair normal rows and never accessed weeks after 90. The sale classifier
+was useful (AUC 0.84/0.82), but expected-revenue WAPE was 1.281/1.279 versus
+1.048/1.058 for the matching rolling median. Full coverage and bias near
+-0.12/-0.18 did not compensate for worse absolute error, so this branch is
+rejected without further tuning.
+
+The experiment record includes the 35 features, parameters, fold boundaries,
+seed, target/exclusion rules, artifact paths, and dataset SHA-256
+`1054adf584133f5ba875118574f494fb7c521618f3ac9f459f16807c1ed31010`.
+
+## Current work: Step 8G
+
+Build and test a product-week model only within the known-media store scope.
+Retain store-count/exposure columns, train on fully normal weeks, compare with
+the product-week rolling median, and preserve the 42-product/140-validation-row
+scope warning.
 
 ## Reproducible commands
 

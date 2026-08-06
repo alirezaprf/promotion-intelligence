@@ -1,0 +1,33 @@
+{
+  "random_seed": 42,
+  "validation_folds": ["validation_1", "validation_2"],
+  "acceptance": {
+    "minimum_coverage": 0.80,
+    "maximum_wape": 0.90,
+    "maximum_absolute_bias": 0.25
+  },
+  "sanity": {
+    "maximum_wape": 5.0,
+    "maximum_p99_to_train_p99_ratio": 20.0
+  },
+  "classifier": {
+    "loss_function": "Logloss",
+    "iterations": 250,
+    "learning_rate": 0.05,
+    "depth": 7,
+    "l2_leaf_reg": 5.0,
+    "thread_count": 2,
+    "verbose": false,
+    "allow_writing_files": false
+  },
+  "positive_regressor": {
+    "loss_function": "Tweedie:variance_power=1.3",
+    "iterations": 300,
+    "learning_rate": 0.05,
+    "depth": 7,
+    "l2_leaf_reg": 5.0,
+    "thread_count": 2,
+    "verbose": false,
+    "allow_writing_files": false
+  }
+}

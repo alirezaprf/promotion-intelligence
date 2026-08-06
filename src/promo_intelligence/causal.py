@@ -13,7 +13,7 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
-from catboost import CatBoostRegressor
+from catboost import CatBoostClassifier, CatBoostRegressor
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import Ridge
@@ -30,6 +30,33 @@ class FeatureSpec:
     names: tuple[str, ...]
     categorical: tuple[str, ...]
     numeric: tuple[str, ...]
+
+
+@dataclass
+class HurdleModel:
+    classifier: CatBoostClassifier
+    positive_regressor: CatBoostRegressor
+    categorical: tuple[str, ...]
+
+    def predict_components(
+        self, features: pd.DataFrame
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        probability = np.asarray(
+            self.classifier.predict_proba(features)[:, 1], dtype=np.float64
+        )
+        positive_revenue = np.asarray(
+            self.positive_regressor.predict(features), dtype=np.float64
+        )
+        expected_revenue = probability * positive_revenue
+        return expected_revenue, probability, positive_revenue
+
+    def save(self, directory: Path) -> tuple[Path, Path]:
+        directory.mkdir(parents=True, exist_ok=True)
+        classifier_path = directory / "sale_classifier.cbm"
+        regressor_path = directory / "positive_revenue_regressor.cbm"
+        self.classifier.save_model(classifier_path)
+        self.positive_regressor.save_model(regressor_path)
+        return classifier_path, regressor_path
 
 
 def signed_log1p(values: np.ndarray) -> np.ndarray:
@@ -135,6 +162,42 @@ def fit_candidate(
             cat_features=list(spec.categorical),
         )
     raise ValueError(f"Unsupported model: {model_name}")
+
+
+def fit_hurdle_model(
+    train_features: pd.DataFrame,
+    train_actual: np.ndarray,
+    spec: FeatureSpec,
+    classifier_parameters: dict[str, Any],
+    regressor_parameters: dict[str, Any],
+    random_seed: int,
+) -> HurdleModel:
+    train_actual = np.asarray(train_actual, dtype=np.float64)
+    if not np.isfinite(train_actual).all() or (train_actual < 0).any():
+        raise ValueError("Hurdle training requires finite nonnegative revenue")
+    occurrence = (train_actual > 0).astype(np.int8)
+    if np.unique(occurrence).size != 2:
+        raise ValueError("Hurdle classifier requires both zero and positive sales")
+    classifier = CatBoostClassifier(
+        random_seed=random_seed, **classifier_parameters
+    ).fit(
+        train_features,
+        occurrence,
+        cat_features=list(spec.categorical),
+    )
+    positive = train_actual > 0
+    regressor = CatBoostRegressor(
+        random_seed=random_seed, **regressor_parameters
+    ).fit(
+        train_features.loc[positive],
+        train_actual[positive],
+        cat_features=list(spec.categorical),
+    )
+    return HurdleModel(
+        classifier=classifier,
+        positive_regressor=regressor,
+        categorical=spec.categorical,
+    )
 
 
 def predict_raw(

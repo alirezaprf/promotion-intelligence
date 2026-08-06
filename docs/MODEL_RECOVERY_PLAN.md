@@ -98,3 +98,10 @@ The server-side diagnostic completed without accessing weeks after 90.
 Product-week passes the numerical gate, but its fully normal validation sample
 contains only 140 rows across 42 products. It must retain a product-level scope
 label and coverage warning.
+
+## Stage 2 result
+
+The active-pair CatBoost hurdle model achieved sale-occurrence AUC 0.84/0.82,
+but revenue WAPE was 1.281/1.279 versus 1.048/1.058 for the matching baseline.
+It is rejected. This suggests occurrence has signal, while store-level revenue
+amount and timing remain too sparse for the current features.
