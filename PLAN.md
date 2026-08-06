@@ -36,7 +36,7 @@ identification assumptions and diagnostics support that language.
 | 4 | Build leakage-safe historical features | ✅ Done | taskcheck: READY |
 | 5 | Implement simple baseline ladder | ✅ Done | taskcheck: READY |
 | 6 | Evaluate baselines and select winner | ✅ Done | taskcheck: READY |
-| 7 | Prepare ML-ready dataset without training | 🚧 In progress | taskcheck required |
+| 7 | Prepare ML-ready dataset without training | ✅ Done | taskcheck: READY |
 | 8 | Train global counterfactual model | ⬜ Not started | explicit approval required |
 | 9 | Estimate promotion lift and uncertainty | ⬜ Not started | taskcheck required |
 | 10 | Analyze household coupon campaigns | ⬜ Not started | taskcheck required |
@@ -154,11 +154,31 @@ locked final-test coverage               0.4321
 The simple baseline is weak, which is an honest benchmark rather than a causal
 result. No ML model was trained.
 
-## Current work: Step 7
+## Step 7 checkpoint
 
-Prepare a fold-aware ML dataset and feature manifest. Apply only deterministic,
-documented transformations, preserve missing numerics as null, keep training
-limited to normal-demand rows, and include no model fitting or predictions.
+Materialized a fold-aware dataset and an explicit 27-feature manifest. Training
+eligibility is limited to normal-demand rows; evaluation and complete-promotion
+eligibility remain separate. Revenue-derived values use signed `log1p`, so valid
+returns are supported, while missing numerical histories remain null.
+
+```text
+ML dataset rows                       2,105,880
+approved model features                      27
+training-eligible rows                  579,962
+forecast-evaluation rows                264,965
+complete-promotion evaluation rows       45,719
+locked final-test rows                   87,359
+duplicate fold/entity/week keys               0
+```
+
+All 29 tests passed and the ordered SQL dry-run passed. Ruff could not start
+because Windows denied removal of the existing `.venv/lib64` path. No model was
+trained.
+
+## Current work
+
+Step 8 requires explicit approval because it trains the global counterfactual
+model.
 
 ## Reproducible commands
 

@@ -159,6 +159,9 @@ It creates deterministic evaluation predictions without training an ML model.
 Validation-only baseline selection and aggregate report export are documented in
 `docs/BASELINE_EVALUATION.md`.
 
+The fold-aware, transformed but untrained ML dataset is documented in
+`docs/ML_DATASET.md`.
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):

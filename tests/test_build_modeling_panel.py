@@ -16,7 +16,7 @@ def test_modeling_sql_runs_in_numbered_order() -> None:
 
     assert names == sorted(names)
     assert names[0] == "00_preflight.sql"
-    assert names[-1] == "15_validate_baseline_evaluation.sql"
+    assert names[-1] == "17_validate_ml_dataset.sql"
 
 
 def test_config_rejects_future_ranking_boundary(tmp_path) -> None:
@@ -255,3 +255,36 @@ def test_mase_scale_uses_exact_normal_training_weeks() -> None:
     assert "assignment.split_role = 'TRAIN'" in evaluation
     assert "panel.normal_demand_eligible_2w" in evaluation
     assert "previous.week_no = current.week_no - 1" in evaluation
+
+
+def test_ml_training_rows_are_normal_only() -> None:
+    dataset = (default_sql_dir() / "16_ml_dataset.sql").read_text(encoding="utf-8")
+    validation = (default_sql_dir() / "17_validate_ml_dataset.sql").read_text(
+        encoding="utf-8"
+    )
+
+    assert "assignment.split_role = 'TRAIN'" in dataset
+    assert "feature.normal_demand_eligible_2w" in dataset
+    assert "period_label_2w <> 'NORMAL'" in validation
+
+
+def test_ml_log_transforms_preserve_nulls() -> None:
+    dataset = (default_sql_dir() / "16_ml_dataset.sql").read_text(encoding="utf-8")
+    validation = (default_sql_dir() / "17_validate_ml_dataset.sql").read_text(
+        encoding="utf-8"
+    )
+
+    assert "abs(feature.normal_sales_mean_prev_4)::double precision" in dataset
+    assert "sign(feature.normal_sales_mean_prev_4)" in dataset
+    assert "coalesce(feature.normal_sales_mean_prev_4" not in dataset
+    assert "target_sales IS NULL AND target_sales_signed_log1p IS NOT NULL" in validation
+    assert "target_sales < 0" in validation
+
+
+def test_ml_manifest_matches_reviewed_feature_whitelist() -> None:
+    validation = (default_sql_dir() / "17_validate_ml_dataset.sql").read_text(
+        encoding="utf-8"
+    )
+
+    assert "ML manifest disagrees with default counterfactual feature whitelist" in validation
+    assert "WHERE counterfactual_default" in validation
