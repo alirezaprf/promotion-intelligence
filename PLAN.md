@@ -33,8 +33,8 @@ identification assumptions and diagnostics support that language.
 | 1 | Build and validate modeling panel | ✅ Done | taskcheck: READY |
 | 2 | Label promotions, episodes, and washout periods | ✅ Done | taskcheck: READY |
 | 3 | Create chronological backtest folds | ✅ Done | taskcheck: READY |
-| 4 | Build leakage-safe historical features | 🚧 In progress | taskcheck required |
-| 5 | Implement simple baseline ladder | ⬜ Not started | taskcheck required |
+| 4 | Build leakage-safe historical features | ✅ Done | taskcheck: READY |
+| 5 | Implement simple baseline ladder | 🚧 In progress | taskcheck required |
 | 6 | Evaluate baselines and select winner | ⬜ Not started | taskcheck required |
 | 7 | Prepare ML-ready dataset without training | ⬜ Not started | taskcheck required |
 | 8 | Train global counterfactual model | ⬜ Not started | explicit approval required |
@@ -100,12 +100,30 @@ final-test boundary episodes       8,209
 
 The complete rebuild passed in 39.86 seconds. No model was trained.
 
-## Current work: Step 4
+## Step 4 checkpoint
 
-Build exact-week entity lags, prior-normal rolling statistics, product-level and
-category-store fallback histories, missing/history flags, and an explicit
-feature catalog. Every numerical history feature must use weeks strictly before
-the prediction week. No encoders, scalers, fitting, predictions, or training.
+Materialized exact-week entity lags, prior-normal rolling statistics,
+product-level and category-store fallback histories, missing/history flags, and
+an explicit feature catalog. All rolling windows end at `t-1`.
+
+```text
+feature rows                              789,393
+catalog features                               32
+default counterfactual features                27
+rows with entity normal history           542,324
+rows with product fallback                 668,514
+rows with category-store fallback          613,857
+unit-target-eligible rows                  781,434
+```
+
+The complete rebuild passed in 87.42 seconds with `work_mem=8MB`. No model was
+trained.
+
+## Current work: Step 5
+
+Implement the required transparent weekly baseline ladder behind a reusable
+interface. Generate predictions only after taskcheck approves the implementation;
+do not train CatBoost, LightGBM, or another ML model.
 
 ## Reproducible commands
 
