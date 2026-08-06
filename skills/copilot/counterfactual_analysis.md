@@ -21,3 +21,19 @@ Important rules:
 - Results are forecasted counterfactuals. Incremental revenue is actual minus
   counterfactual; it is not automatically a causal effect.
 - Do not retrain or choose a different model during chat.
+
+For one media episode's actual, baseline, lift, and empirical range, query the
+reviewed scorecard directly:
+
+```python
+from copilot_runtime import query
+
+effect = query("""
+SELECT product_media_episode_id, actual_sales, counterfactual_sales,
+       forecasted_incremental_revenue, incremental_revenue_lower,
+       incremental_revenue_upper, estimate_status, has_partial_exposure
+FROM analytics.model_media_episode_scorecards
+WHERE product_media_episode_id = %(episode)s
+""", {"episode": "930118:MEDIA:68"})
+print(effect.to_string(index=False))
+```

@@ -35,3 +35,24 @@ ROI requires a positive campaign cost. If cost is absent or zero, return null
 and say why. Always show margin percentage, assumption status, source, and any
 user-supplied campaign cost next to scenario economics. Never overwrite the
 reviewed null profit/ROI fields in the scorecard.
+
+For one episode's lift and economics availability:
+
+```python
+from copilot_runtime import query
+
+episode = query("""
+SELECT score.product_media_episode_id, score.actual_sales,
+       score.counterfactual_sales, score.forecasted_incremental_revenue,
+       score.incremental_margin, score.campaign_cost,
+       score.incremental_profit, score.roi, score.economics_status,
+       margin.margin_pct, margin.assumption_status, margin.source
+FROM analytics.model_media_episode_scorecards AS score
+LEFT JOIN analytics.copilot_subcommodity_margins AS margin
+  ON margin.department = score.department
+ AND margin.commodity_desc = score.commodity_desc
+ AND margin.sub_commodity_desc = score.sub_commodity_desc
+WHERE score.product_media_episode_id = %(episode)s
+""", {"episode": "930118:MEDIA:68"})
+print(episode.to_string(index=False))
+```

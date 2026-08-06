@@ -21,5 +21,8 @@ Weeks 10–101 are the stable modeling window. Missing rows are unknown unless a
 reviewed contract explicitly says zero. Never query `raw.*` or silently join
 coupon campaigns to store-media episodes.
 
+Revenue and incremental-revenue fields are sales-value measures, but the source
+currency is unspecified. Report “sales-value units”; never invent a currency.
+
 Product counterfactuals answer product questions. Sub-commodity
 counterfactuals answer sub-commodity questions; never substitute their grains.

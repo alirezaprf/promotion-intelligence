@@ -6,6 +6,7 @@ import asyncio
 import html
 import json
 import re
+import sys
 from typing import Any
 
 from agents import (
@@ -31,6 +32,8 @@ class Copilot:
         self.client = AsyncOpenAI(
             api_key=self.settings.api_key,
             base_url=self.settings.base_url,
+            timeout=30.0,
+            max_retries=1,
         )
 
         @function_tool(name_override="load_skill")
@@ -118,10 +121,12 @@ class Copilot:
             error = str(exc)
             for secret in (self.settings.api_key, self.settings.db_password):
                 error = error.replace(secret, "[REDACTED]")
-            return f"Copilot error: {error}"
+            return f"Copilot error: {error}" + self._details()
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
     async def smoke() -> None:
         copilot = Copilot()
         try:

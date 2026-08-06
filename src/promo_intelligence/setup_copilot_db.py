@@ -9,6 +9,8 @@ from pathlib import Path
 import psycopg2
 from psycopg2 import sql
 
+from promo_intelligence.copilot import load_env
+
 
 ROOT = Path(__file__).resolve().parents[2]
 APPROVED_RELATIONS = (
@@ -31,6 +33,7 @@ def required(name: str) -> str:
 
 
 def main() -> None:
+    load_env()
     role = required("COPILOT_DB_USER")
     if role != "copilot_readonly":
         raise RuntimeError("COPILOT_DB_USER must be copilot_readonly for this MVP")

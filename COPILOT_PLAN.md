@@ -25,7 +25,7 @@ the next task starts.
   read-only SQL helper, counterfactual access, and artifact collection.
 - [x] **Task 4 — Chatbot:** OpenRouter/OpenAI Agents SDK integration and minimal
   Gradio chat with session history and visible analysis details.
-- [ ] **Task 5 — Demo verification:** fixed business questions, live provider and
+- [x] **Task 5 — Demo verification:** fixed business questions, live provider and
   database smoke tests, startup documentation, and final MVP limitations.
 
 ## Fixed decisions
@@ -132,11 +132,9 @@ Initial skills:
 |---|---|
 | `data_dictionary` | Grain, important views, columns, keys, and joins |
 | `counterfactual_analysis` | Product and sub-commodity model usage |
-| `promotion_scorecards` | Rankings, coverage, uncertainty, and actions |
+| `promotion_decisions` | Lifecycle, rankings, uncertainty, actions, cannibalization |
 | `coupon_campaigns` | Targeting and redemption funnel interpretation |
-| `cannibalization` | Potential-offset logic and causal limitations |
-| `margin_scenarios` | Placeholder margins and scenario formulas |
-| `sql_examples` | Small, safe example queries against approved views |
+| `margin_and_sql` | Safe SQL plus placeholder margin and ROI scenarios |
 
 Each skill begins with machine-readable `name` and `description` metadata. A
 catalog loader injects those two fields into the system prompt.
@@ -283,25 +281,19 @@ Available skills:
 COPILOT_PLAN.md
 .env.example
 copilot_app.py
-configs/copilot.json
 docker/copilot-runner/Dockerfile
-sql/copilot/00_create_readonly_role.sql
-sql/copilot/01_create_margin_table.sql
-src/promo_intelligence/copilot/
-  agent.py
-  config.py
-  prompt.py
-  skills.py
-  executor.py
-  runtime_helpers.py
+docker/copilot-runner/copilot_runtime.py
+sql/copilot/01_contracts.sql
+src/promo_intelligence/copilot.py
+src/promo_intelligence/copilot_agent.py
+src/promo_intelligence/code_runner.py
+src/promo_intelligence/evaluate_copilot.py
 skills/copilot/
   data_dictionary.md
   counterfactual_analysis.md
-  promotion_scorecards.md
+  promotion_decisions.md
   coupon_campaigns.md
-  cannibalization.md
-  margin_scenarios.md
-  sql_examples.md
+  margin_and_sql.md
 tests/copilot/
 ```
 
@@ -343,7 +335,7 @@ answers with the correct caveats.
 ### Milestone 4 — minimal Gradio demo and evaluation
 
 - Add chat, reset, error display, and optional image artifact rendering.
-- Create 15 fixed evaluation questions with expected facts and language rules.
+- Create six fixed evaluation questions covering the required business outcomes.
 - Verify product vs sub-commodity routing, coupon/media separation, placeholder
   margin disclosure, and refusal to make unsupported causal/profit claims.
 - Document one-command startup and a five-question demo script.
@@ -385,7 +377,7 @@ the demo can be restarted from a clean state.
 | Agent invents business meaning | Load skills and enforce language rules |
 | Placeholder margin looks factual | Separate table and mandatory status/source |
 | Large query exhausts memory | PostgreSQL aggregation, row/output/time limits |
-| Scope expands beyond two days | Keep one agent, two tools, seven skills, 15 evals |
+| Scope expands beyond two days | Keep one agent, two tools, five skills, six evals |
 
 ## Recommended build order
 
