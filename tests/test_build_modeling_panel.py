@@ -16,7 +16,7 @@ def test_modeling_sql_runs_in_numbered_order() -> None:
 
     assert names == sorted(names)
     assert names[0] == "00_preflight.sql"
-    assert names[-1] == "11_validate_features.sql"
+    assert names[-1] == "13_validate_baselines.sql"
 
 
 def test_config_rejects_future_ranking_boundary(tmp_path) -> None:
@@ -195,3 +195,39 @@ def test_feature_layer_has_hierarchical_fallbacks() -> None:
     assert "model_category_store_week_history" in features
     assert "product_normal_store_observations_prev_13" in features
     assert "category_store_normal_observations_prev_13" in features
+
+
+def test_baseline_history_stops_before_prediction_week() -> None:
+    baselines = (default_sql_dir() / "12_baselines.sql").read_text(encoding="utf-8")
+
+    assert "h.week_no < feature.week_no" in baselines
+    assert "h.week_no <= feature.week_no" not in baselines
+
+
+def test_baseline_modes_are_explicit() -> None:
+    baselines = (default_sql_dir() / "12_baselines.sql").read_text(encoding="utf-8")
+
+    assert "history_mode IN ('reference', 'observed', 'normal')" in baselines
+    assert "WHERE h.normal_demand_eligible_2w" in baselines
+    assert "('rolling_median_13', 'normal'" in baselines
+    assert "('seasonal_median_lags', 'normal'" in baselines
+
+
+def test_insufficient_baseline_history_stays_null() -> None:
+    baselines = (default_sql_dir() / "12_baselines.sql").read_text(encoding="utf-8")
+    validation = (default_sql_dir() / "13_validate_baselines.sql").read_text(
+        encoding="utf-8"
+    )
+
+    assert "ELSE NULL" in baselines
+    assert "NOT has_sufficient_history AND predicted_sales IS NOT NULL" in validation
+
+
+def test_observed_ewm_ignores_null_target_weights() -> None:
+    baselines = (default_sql_dir() / "12_baselines.sql").read_text(encoding="utf-8")
+
+    denominator_guard = """sum(power(0.6, feature.week_no - h.week_no - 1)) FILTER (
+                WHERE h.sales IS NOT NULL
+            )"""
+    assert denominator_guard in baselines
+    assert baselines.count("WHERE h.sales IS NOT NULL") >= 6

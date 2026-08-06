@@ -34,8 +34,8 @@ identification assumptions and diagnostics support that language.
 | 2 | Label promotions, episodes, and washout periods | ✅ Done | taskcheck: READY |
 | 3 | Create chronological backtest folds | ✅ Done | taskcheck: READY |
 | 4 | Build leakage-safe historical features | ✅ Done | taskcheck: READY |
-| 5 | Implement simple baseline ladder | 🚧 In progress | taskcheck required |
-| 6 | Evaluate baselines and select winner | ⬜ Not started | taskcheck required |
+| 5 | Implement simple baseline ladder | ✅ Done | taskcheck: READY |
+| 6 | Evaluate baselines and select winner | 🚧 In progress | taskcheck required |
 | 7 | Prepare ML-ready dataset without training | ⬜ Not started | taskcheck required |
 | 8 | Train global counterfactual model | ⬜ Not started | explicit approval required |
 | 9 | Estimate promotion lift and uncertainty | ⬜ Not started | taskcheck required |
@@ -119,11 +119,26 @@ unit-target-eligible rows                  781,434
 The complete rebuild passed in 87.42 seconds with `work_mem=8MB`. No model was
 trained.
 
-## Current work: Step 5
+## Step 5 checkpoint
 
-Implement the required transparent weekly baseline ladder behind a reusable
-interface. Generate predictions only after taskcheck approves the implementation;
-do not train CatBoost, LightGBM, or another ML model.
+Materialized the transparent weekly revenue baseline ladder for all reserved
+evaluation targets. Observed and normal-demand history modes remain explicit.
+
+```text
+baseline/mode candidates                 31
+evaluation targets                  264,965
+row-level prediction candidates   8,213,915
+predictions with enough history   6,044,689
+```
+
+The complete rebuild passed in 280.50 seconds with `work_mem=8MB`. Null target
+weeks contribute neither value nor weight to EWMs. No ML model was trained.
+
+## Current work: Step 6
+
+Calculate leakage-safe validation metrics, coverage, bias, MASE scales, product
+and category diagnostics, and select the best normal-history baseline using only
+the two validation folds. The final test must not influence selection.
 
 ## Reproducible commands
 

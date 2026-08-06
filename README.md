@@ -153,6 +153,9 @@ Past-only entity and hierarchical fallback features are documented in
 `docs/HISTORICAL_FEATURES.md`. The explicit database feature catalog prevents
 current outcomes and treatment labels from becoming counterfactual inputs.
 
+The transparent weekly baseline ladder is documented in `docs/BASELINES.md`.
+It creates deterministic evaluation predictions without training an ML model.
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):

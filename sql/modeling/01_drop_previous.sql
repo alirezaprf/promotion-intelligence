@@ -1,5 +1,8 @@
 -- The runner wraps the rebuild in one transaction, so a later failure restores
 -- the previously committed modeling panel.
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_baseline_predictions;
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_baseline_context;
+DROP TABLE IF EXISTS analytics.model_baseline_catalog;
 DROP MATERIALIZED VIEW IF EXISTS analytics.model_features_weekly;
 DROP MATERIALIZED VIEW IF EXISTS analytics.model_category_store_week_history;
 DROP MATERIALIZED VIEW IF EXISTS analytics.model_product_week_history;
