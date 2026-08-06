@@ -84,3 +84,17 @@ outcomes make it unsuitable for forecasting a future campaign before it runs.
   validation folds beat their matching simple baseline.
 - Stop and report limitations if no candidate passes; do not tune to audit-only
   final-period results.
+
+## Stage 1 result
+
+The server-side diagnostic completed without accessing weeks after 90.
+
+| Grain | Ranking zero rate | Fold WAPE | Fold coverage | Decision |
+|---|---:|---:|---:|---|
+| Product-store-week, all | 83.5% | 1.060 / 1.061 | 89.8% / 83.5% | Weak |
+| Product-store-week, active-8 | 83.4% | 1.048 / 1.058 | 91.1% / 87.0% | Weak |
+| Product-week, known media | 8.6% | 0.294 / 0.386 | 89.2% / 84.0% | Promising, narrow scope |
+
+Product-week passes the numerical gate, but its fully normal validation sample
+contains only 140 rows across 42 products. It must retain a product-level scope
+label and coverage warning.

@@ -47,8 +47,8 @@ identification assumptions and diagnostics support that language.
 | 8B | Implement leakage-safe training workflow | ✅ Done | taskcheck: READY |
 | 8C | Train candidates and select on validation | ✅ Done | taskcheck: READY |
 | 8D | Evaluate frozen winner on final test | ⚠️ Rejected | safety stop: weak accuracy/coverage |
-| 8E | Diagnose predictability and candidate grains | 🚧 In progress | taskcheck required |
-| 8F | Test richer store-level hurdle model | ⬜ Not started | taskcheck required |
+| 8E | Diagnose predictability and candidate grains | ✅ Done | taskcheck: READY |
+| 8F | Test richer store-level hurdle model | 🚧 In progress | taskcheck required |
 | 8G | Test product-week aggregate model | ⬜ Not started | taskcheck required |
 | 8H | Test untreated-store control model | ⬜ Not started | taskcheck required |
 | 8I | Select defensible recovery approach | ⬜ Not started | taskcheck required |
@@ -271,6 +271,33 @@ lowering the gate after seeing results.
 Build server-side diagnostics for the candidate grains without loading raw facts
 into Python. Use validation weeks only for comparisons and keep weeks 91–101 out
 of all recovery decisions.
+
+## Step 8E checkpoint
+
+The diagnostic workflow completed in 5.4 seconds and fetched only 21 aggregate
+rows. Store-level sparsity remained the main failure: 83.5% of normal rows were
+zero, and restricting eligibility to 7,076 active pairs still produced WAPE
+1.0478/1.0579 across the two validation folds.
+
+The known-media product-week grain reduced the normal-row zero rate to 8.6%.
+Its simple past-only 13-week median achieved 89.2%/84.0% coverage, WAPE
+0.2943/0.3859, and bias 0.1384/-0.0501. It passes the fixed recovery gate, but
+the fully normal validation scope is only 140 rows across 42 products. It is a
+promising product-level MVP, not evidence that store-level prediction works.
+
+```text
+candidate                         zero rate   fold WAPE       fold coverage
+product-store-week all              83.5%     1.060 / 1.061   89.8% / 83.5%
+eligible active product-store       83.4%     1.048 / 1.058   91.1% / 87.0%
+known-media product-week             8.6%     0.294 / 0.386   89.2% / 84.0%
+```
+
+## Current work: Step 8F
+
+Test whether a two-stage sale-occurrence plus positive-revenue model can rescue
+the current store grain. Keep the active-pair scope fixed from weeks 10–70 and
+compare against its matching rolling-median baseline. Stop this branch if it
+cannot pass the fixed quality gate; do not tune using audit-only weeks.
 
 ## Reproducible commands
 

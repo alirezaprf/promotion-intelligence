@@ -185,6 +185,14 @@ python -m promo_intelligence.report_model_comparison
 The reviewed recovery experiments after the weak store-level result are defined
 in `docs/MODEL_RECOVERY_PLAN.md`.
 
+Build the candidate-grain diagnostics without loading fact rows into Python:
+
+```powershell
+$env:PGPASSWORD = "<database password>"
+$env:PYTHONPATH = "src"
+python -m promo_intelligence.build_recovery_diagnostics
+```
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):
