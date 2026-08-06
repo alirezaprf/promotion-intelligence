@@ -25,6 +25,11 @@ identification assumptions and diagnostics support that language.
 - Store media and household coupon campaigns are separate analytical systems.
 - PostgreSQL performs large scans and transformations; Python must not fetch the
   full raw facts.
+- Advanced candidates are Ridge regression, XGBoost, and CatBoost, compared
+  with the selected rolling-median baseline.
+- Model selection uses normal-demand rows in validation weeks 71–90 only.
+- Final-test weeks 91–101 remain locked until one winner (which may still be the
+  simple baseline) is selected.
 
 ## Steps
 
@@ -37,7 +42,10 @@ identification assumptions and diagnostics support that language.
 | 5 | Implement simple baseline ladder | ✅ Done | taskcheck: READY |
 | 6 | Evaluate baselines and select winner | ✅ Done | taskcheck: READY |
 | 7 | Prepare ML-ready dataset without training | ✅ Done | taskcheck: READY |
-| 8 | Train global counterfactual model | ⬜ Not started | explicit approval required |
+| 8A | Specify advanced-model comparison | ✅ Done | taskcheck: READY |
+| 8B | Implement leakage-safe training workflow | 🚧 In progress | taskcheck required |
+| 8C | Train candidates and select on validation | ⬜ Not started | taskcheck required |
+| 8D | Evaluate frozen winner on final test | ⬜ Not started | taskcheck required |
 | 9 | Estimate promotion lift and uncertainty | ⬜ Not started | taskcheck required |
 | 10 | Analyze household coupon campaigns | ⬜ Not started | taskcheck required |
 | 11 | Measure potential cannibalization | ⬜ Not started | taskcheck required |
@@ -175,10 +183,21 @@ All 29 tests passed and the ordered SQL dry-run passed. Ruff could not start
 because Windows denied removal of the existing `.venv/lib64` path. No model was
 trained.
 
-## Current work
+## Step 8A checkpoint
 
-Step 8 requires explicit approval because it trains the global counterfactual
-model.
+Define a reproducible comparison of Ridge regression, XGBoost, and CatBoost.
+Each fold fits its own category encoder/imputer or native categorical handling
+using training rows only. Promotion labels, current outcomes, baseline
+predictions, and future weeks are forbidden model inputs. Selection uses WAPE,
+bias, and MAE on normal validation rows, including an apples-to-apples subset
+where the rolling-median baseline has coverage. The selected winner is frozen
+before final-test evaluation.
+
+## Current work: Step 8B
+
+Implement the fold-at-a-time trainer, prediction persistence, metric reporting,
+sanity stops, and synthetic leakage tests. Do not train against PostgreSQL until
+the implementation passes taskcheck and tests.
 
 ## Reproducible commands
 

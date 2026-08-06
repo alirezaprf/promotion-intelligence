@@ -162,6 +162,9 @@ Validation-only baseline selection and aggregate report export are documented in
 The fold-aware, transformed but untrained ML dataset is documented in
 `docs/ML_DATASET.md`.
 
+The leakage-safe Ridge, XGBoost, and CatBoost comparison contract is documented
+in `docs/MODEL_COMPARISON_PLAN.md`.
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):
