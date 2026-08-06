@@ -16,7 +16,7 @@ def test_modeling_sql_runs_in_numbered_order() -> None:
 
     assert names == sorted(names)
     assert names[0] == "00_preflight.sql"
-    assert names[-1] == "09_validate_folds.sql"
+    assert names[-1] == "11_validate_features.sql"
 
 
 def test_config_rejects_future_ranking_boundary(tmp_path) -> None:
@@ -164,3 +164,34 @@ def test_complete_evaluation_episodes_include_washout() -> None:
     assert "episode.episode_end_week + 2 AS washout_end_week" in folds
     assert "episode.episode_end_week + 2 <= folds.evaluation_end_week" in folds
     assert "assignment.washout_end_week > folds.evaluation_end_week" in validation
+
+
+def test_feature_windows_end_before_current_week() -> None:
+    features = (default_sql_dir() / "10_features.sql").read_text(encoding="utf-8")
+
+    assert "RANGE BETWEEN 4 PRECEDING AND 1 PRECEDING" in features
+    assert "RANGE BETWEEN 8 PRECEDING AND 1 PRECEDING" in features
+    assert "RANGE BETWEEN 13 PRECEDING AND 1 PRECEDING" in features
+    assert "RANGE BETWEEN 4 PRECEDING AND CURRENT ROW" not in features
+    assert "RANGE BETWEEN 8 PRECEDING AND CURRENT ROW" not in features
+    assert "RANGE BETWEEN 13 PRECEDING AND CURRENT ROW" not in features
+
+
+def test_observed_lags_are_not_default_counterfactual_features() -> None:
+    features = (default_sql_dir() / "10_features.sql").read_text(encoding="utf-8")
+    validation = (default_sql_dir() / "11_validate_features.sql").read_text(
+        encoding="utf-8"
+    )
+
+    assert "('observed_sales_lag_1', 'observed_history', 'numeric', false" in features
+    assert "'observed_sales_lag_1'," in validation
+    assert "contaminated history entered the default feature whitelist" in validation
+
+
+def test_feature_layer_has_hierarchical_fallbacks() -> None:
+    features = (default_sql_dir() / "10_features.sql").read_text(encoding="utf-8")
+
+    assert "model_product_week_history" in features
+    assert "model_category_store_week_history" in features
+    assert "product_normal_store_observations_prev_13" in features
+    assert "category_store_normal_observations_prev_13" in features

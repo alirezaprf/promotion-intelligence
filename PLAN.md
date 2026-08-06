@@ -32,8 +32,8 @@ identification assumptions and diagnostics support that language.
 |---:|---|---|---|
 | 1 | Build and validate modeling panel | ✅ Done | taskcheck: READY |
 | 2 | Label promotions, episodes, and washout periods | ✅ Done | taskcheck: READY |
-| 3 | Create chronological backtest folds | 🚧 In progress | taskcheck required |
-| 4 | Build leakage-safe historical features | ⬜ Not started | taskcheck required |
+| 3 | Create chronological backtest folds | ✅ Done | taskcheck: READY |
+| 4 | Build leakage-safe historical features | 🚧 In progress | taskcheck required |
 | 5 | Implement simple baseline ladder | ⬜ Not started | taskcheck required |
 | 6 | Evaluate baselines and select winner | ⬜ Not started | taskcheck required |
 | 7 | Prepare ML-ready dataset without training | ⬜ Not started | taskcheck required |
@@ -82,12 +82,30 @@ media + discount overlaps           66,424
 The build completed in 40.66 seconds with `work_mem=8MB`. Panel grain and
 observed target totals remained unchanged. No model was trained.
 
-## Current work: Step 3
+## Step 3 checkpoint
 
-Create deterministic chronological fold assignments using the fixed boundaries:
-train/rank 10–70, validation 71–80 and 81–90, final test 91–101. Media episodes
-and their washout weeks must not be split across fold boundaries. Source is under
-review and has not yet been materialized.
+Materialized deterministic chronological fold assignments using the fixed
+boundaries. Media episodes and their full two-week washouts must fit inside an
+evaluation window or receive `BOUNDARY_EXCLUDED`.
+
+```text
+backtest folds                         3
+week-fold assignments                276
+episode-fold assignments         404,370
+complete evaluation assignments   32,860
+boundary-excluded assignments     25,685
+complete final-test episodes      11,587
+final-test boundary episodes       8,209
+```
+
+The complete rebuild passed in 39.86 seconds. No model was trained.
+
+## Current work: Step 4
+
+Build exact-week entity lags, prior-normal rolling statistics, product-level and
+category-store fallback histories, missing/history flags, and an explicit
+feature catalog. Every numerical history feature must use weeks strictly before
+the prediction week. No encoders, scalers, fitting, predictions, or training.
 
 ## Reproducible commands
 

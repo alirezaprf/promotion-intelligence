@@ -149,6 +149,10 @@ episodes and leakage-safe one/two-week washout flags. See
 Chronological fold definitions and media-episode integrity assignments are
 documented in `docs/BACKTEST_FOLDS.md`.
 
+Past-only entity and hierarchical fallback features are documented in
+`docs/HISTORICAL_FEATURES.md`. The explicit database feature catalog prevents
+current outcomes and treatment labels from becoming counterfactual inputs.
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):
