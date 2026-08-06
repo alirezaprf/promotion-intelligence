@@ -2,8 +2,9 @@
 
 ## Purpose
 
-`analytics.modeling_panel` is the reviewed input boundary for later washout,
-feature, split, and baseline steps. It does not train a model or estimate lift.
+`analytics.modeling_panel` is the reviewed Step 1 boundary. Step 2 adds period
+labels in `analytics.modeling_panel_labeled`; neither view trains a model or
+estimates lift.
 
 The build is intentionally server-side and memory-bounded. Python sends the SQL
 and fetches only `analytics.modeling_panel_validation`, a one-row audit.
@@ -14,7 +15,8 @@ Defaults live in `configs/modeling_panel.json`:
 
 - weeks 10–101;
 - product ranking uses weeks 10–70 only;
-- top 1,000 products by ranking-period revenue;
+- top 100 products by ranking-period revenue, producing about 780,000 rows and
+  retaining 47.62% of the top-1,000 scope's observed revenue in the current data;
 - media-covered products and stores are inferred conservatively from causal
   events retained for those selected products.
 
@@ -62,3 +64,4 @@ uv run python -m promo_intelligence.build_modeling_panel
 ```
 
 Use `--dry-run` to validate configuration and list SQL files without connecting.
+See `docs/PERIOD_LABELS.md` for the Step 2 episode and washout contract.

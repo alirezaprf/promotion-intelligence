@@ -4,6 +4,12 @@ SELECT
     min_week,
     max_week,
     ranking_end_week,
+    validation_1_start_week,
+    validation_1_end_week,
+    validation_2_start_week,
+    validation_2_end_week,
+    final_test_start_week,
+    final_test_end_week,
     top_products
 FROM pg_temp.modeling_settings;
 

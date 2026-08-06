@@ -142,6 +142,13 @@ Defaults are configured in `configs/modeling_panel.json`. Large scans and weekly
 completion remain inside PostgreSQL; Python fetches only a one-row audit. See
 `docs/MODELING_PANEL.md` for scope rules and column definitions.
 
+The same workflow also creates `analytics.modeling_panel_labeled` with media
+episodes and leakage-safe one/two-week washout flags. See
+`docs/PERIOD_LABELS.md`. It still does not train a model.
+
+Chronological fold definitions and media-episode integrity assignments are
+documented in `docs/BACKTEST_FOLDS.md`.
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):

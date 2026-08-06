@@ -29,6 +29,13 @@ BEGIN
         WHERE min_week < 1
            OR max_week < min_week
            OR ranking_end_week NOT BETWEEN min_week AND max_week
+           OR validation_1_start_week <> ranking_end_week + 1
+           OR validation_1_end_week < validation_1_start_week
+           OR validation_2_start_week <> validation_1_end_week + 1
+           OR validation_2_end_week < validation_2_start_week
+           OR final_test_start_week <> validation_2_end_week + 1
+           OR final_test_end_week <> max_week
+           OR final_test_end_week < final_test_start_week
            OR top_products < 1
     ) THEN
         RAISE EXCEPTION 'Invalid modeling panel settings';

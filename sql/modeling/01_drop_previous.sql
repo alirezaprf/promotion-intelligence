@@ -1,5 +1,10 @@
 -- The runner wraps the rebuild in one transaction, so a later failure restores
 -- the previously committed modeling panel.
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_episode_fold_assignments;
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_week_fold_assignments;
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_backtest_folds;
+DROP MATERIALIZED VIEW IF EXISTS analytics.modeling_panel_labeled;
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_media_episodes;
 DROP MATERIALIZED VIEW IF EXISTS analytics.modeling_panel;
 DROP MATERIALIZED VIEW IF EXISTS analytics.model_panel_keys;
 DROP MATERIALIZED VIEW IF EXISTS analytics.model_entity_bounds;

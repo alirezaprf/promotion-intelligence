@@ -16,7 +16,7 @@ def test_modeling_sql_runs_in_numbered_order() -> None:
 
     assert names == sorted(names)
     assert names[0] == "00_preflight.sql"
-    assert names[-1] == "05_validate.sql"
+    assert names[-1] == "09_validate_folds.sql"
 
 
 def test_config_rejects_future_ranking_boundary(tmp_path) -> None:
@@ -27,6 +27,12 @@ def test_config_rejects_future_ranking_boundary(tmp_path) -> None:
                 "min_week": 10,
                 "max_week": 50,
                 "ranking_end_week": 51,
+                "validation_1_start_week": 52,
+                "validation_1_end_week": 60,
+                "validation_2_start_week": 61,
+                "validation_2_end_week": 70,
+                "final_test_start_week": 71,
+                "final_test_end_week": 50,
                 "top_products": 100,
             }
         ),
@@ -45,6 +51,12 @@ def test_config_rejects_boolean_integer(tmp_path) -> None:
                 "min_week": 10,
                 "max_week": 101,
                 "ranking_end_week": 70,
+                "validation_1_start_week": 71,
+                "validation_1_end_week": 80,
+                "validation_2_start_week": 81,
+                "validation_2_end_week": 90,
+                "final_test_start_week": 91,
+                "final_test_end_week": 101,
                 "top_products": True,
             }
         ),
@@ -83,3 +95,72 @@ def test_unknown_media_is_never_normal_eligible() -> None:
     assert "WHEN NOT k.media_scope_known THEN 'UNKNOWN'" in panel
     assert "k.media_scope_known" in panel
     assert "pre_washout_normal_eligible AND media_state <> 'NO_MEDIA'" in validation
+
+
+def test_washout_uses_prior_weeks_only() -> None:
+    periods = (default_sql_dir() / "06_period_labels.sql").read_text(
+        encoding="utf-8"
+    )
+
+    assert "media_previous_1.week_no = p.week_no - 1" in periods
+    assert "media_previous_2.week_no = p.week_no - 2" in periods
+    assert "campaign_previous_1.week_no = p.week_no - 1" in periods
+    assert "campaign_previous_2.week_no = p.week_no - 2" in periods
+    assert "p.week_no +" not in periods
+
+
+def test_two_week_normal_eligibility_is_guarded() -> None:
+    validation = (default_sql_dir() / "07_validate_period_labels.sql").read_text(
+        encoding="utf-8"
+    )
+
+    assert "is_washout_1w AND NOT is_washout_2w" in validation
+    assert "media_state <> 'NO_MEDIA'" in validation
+    assert "OR sales IS NULL" in validation
+
+
+def test_panel_extends_entity_boundary_for_washout() -> None:
+    keys = (default_sql_dir() / "03_panel_keys.sql").read_text(encoding="utf-8")
+    validation = (default_sql_dir() / "07_validate_period_labels.sql").read_text(
+        encoding="utf-8"
+    )
+
+    assert "least(b.last_active_week + 2, cfg.max_week)" in keys
+    assert "promotion.week_no + 1" in validation
+    assert "least(promotion.week_no + 2, cfg.max_week)" in validation
+    assert "Observable post-promotion washout week is missing" in validation
+
+
+def test_fold_config_rejects_gaps(tmp_path) -> None:
+    path = tmp_path / "config.json"
+    path.write_text(
+        json.dumps(
+            {
+                "min_week": 10,
+                "max_week": 101,
+                "ranking_end_week": 70,
+                "validation_1_start_week": 72,
+                "validation_1_end_week": 80,
+                "validation_2_start_week": 81,
+                "validation_2_end_week": 90,
+                "final_test_start_week": 91,
+                "final_test_end_week": 101,
+                "top_products": 100,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="ranges"):
+        load_settings(path)
+
+
+def test_complete_evaluation_episodes_include_washout() -> None:
+    folds = (default_sql_dir() / "08_folds.sql").read_text(encoding="utf-8")
+    validation = (default_sql_dir() / "09_validate_folds.sql").read_text(
+        encoding="utf-8"
+    )
+
+    assert "episode.episode_end_week + 2 AS washout_end_week" in folds
+    assert "episode.episode_end_week + 2 <= folds.evaluation_end_week" in folds
+    assert "assignment.washout_end_week > folds.evaluation_end_week" in validation

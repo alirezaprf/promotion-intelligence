@@ -20,7 +20,18 @@ from psycopg2.extras import RealDictCursor
 
 
 MEMORY_SETTING = re.compile(r"^[1-9][0-9]*(kB|MB|GB)$", re.IGNORECASE)
-CONFIG_FIELDS = ("min_week", "max_week", "ranking_end_week", "top_products")
+CONFIG_FIELDS = (
+    "min_week",
+    "max_week",
+    "ranking_end_week",
+    "validation_1_start_week",
+    "validation_1_end_week",
+    "validation_2_start_week",
+    "validation_2_end_week",
+    "final_test_start_week",
+    "final_test_end_week",
+    "top_products",
+)
 
 
 def project_root() -> Path:
@@ -60,6 +71,15 @@ def load_settings(path: Path) -> dict[str, int]:
         or not settings["min_week"]
         <= settings["ranking_end_week"]
         <= settings["max_week"]
+        or settings["validation_1_start_week"] != settings["ranking_end_week"] + 1
+        or settings["validation_1_end_week"] < settings["validation_1_start_week"]
+        or settings["validation_2_start_week"]
+        != settings["validation_1_end_week"] + 1
+        or settings["validation_2_end_week"] < settings["validation_2_start_week"]
+        or settings["final_test_start_week"]
+        != settings["validation_2_end_week"] + 1
+        or settings["final_test_end_week"] != settings["max_week"]
+        or settings["final_test_end_week"] < settings["final_test_start_week"]
         or settings["top_products"] < 1
     ):
         raise ValueError("Invalid modeling config ranges")
@@ -103,6 +123,12 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
                     min_week integer NOT NULL,
                     max_week integer NOT NULL,
                     ranking_end_week integer NOT NULL,
+                    validation_1_start_week integer NOT NULL,
+                    validation_1_end_week integer NOT NULL,
+                    validation_2_start_week integer NOT NULL,
+                    validation_2_end_week integer NOT NULL,
+                    final_test_start_week integer NOT NULL,
+                    final_test_end_week integer NOT NULL,
                     top_products integer NOT NULL
                 ) ON COMMIT DROP
                 """
@@ -110,8 +136,19 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
             cursor.execute(
                 """
                 INSERT INTO modeling_settings
-                    (min_week, max_week, ranking_end_week, top_products)
-                VALUES (%s, %s, %s, %s)
+                    (
+                        min_week,
+                        max_week,
+                        ranking_end_week,
+                        validation_1_start_week,
+                        validation_1_end_week,
+                        validation_2_start_week,
+                        validation_2_end_week,
+                        final_test_start_week,
+                        final_test_end_week,
+                        top_products
+                    )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 tuple(settings[field] for field in CONFIG_FIELDS),
             )

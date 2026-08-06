@@ -51,9 +51,10 @@ WITH known_scope AS (
         true AS media_scope_known,
         sw.store_id IS NOT NULL AS store_observed_this_week
     FROM analytics.model_entity_bounds AS b
+    CROSS JOIN analytics.modeling_panel_config AS cfg
     CROSS JOIN LATERAL generate_series(
         b.first_active_week,
-        b.last_active_week
+        least(b.last_active_week + 2, cfg.max_week)
     ) AS week(week_no)
     LEFT JOIN analytics.model_store_active_weeks AS sw
       ON sw.store_id = b.store_id

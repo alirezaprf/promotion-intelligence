@@ -2,5 +2,11 @@
   "min_week": 10,
   "max_week": 101,
   "ranking_end_week": 70,
-  "top_products": 1000
+  "validation_1_start_week": 71,
+  "validation_1_end_week": 80,
+  "validation_2_start_week": 81,
+  "validation_2_end_week": 90,
+  "final_test_start_week": 91,
+  "final_test_end_week": 101,
+  "top_products": 100
 }

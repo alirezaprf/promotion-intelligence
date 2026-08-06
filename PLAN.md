@@ -1,0 +1,99 @@
+# Counterfactual promotion MVP plan
+
+This file is the durable project checkpoint. Update it after every reviewed
+step so progress and analytical decisions survive context compaction.
+
+## Goal
+
+Build a reproducible, leakage-safe forecasted counterfactual for promotions,
+then estimate lift and uncertainty. Do not call results causal unless the
+identification assumptions and diagnostics support that language.
+
+## Fixed decisions
+
+- Primary grain: product × store × week.
+- Stable data window: weeks 10–101.
+- Product ranking window: weeks 10–70 only.
+- Reserved periods: validation 71–80 and 81–90; final test 91–101.
+- Initial scope: top 100 products, chosen only from the ranking window.
+- Primary target: weekly revenue.
+- Units are secondary and exclude incompatible fuel/miscellaneous units.
+- Media absence means `NO_MEDIA` only inside known causal-data scope; otherwise
+  it means `UNKNOWN`.
+- Missing product sales become zero only when that store is observed that week.
+- Primary washout: two weeks; one week is retained for sensitivity analysis.
+- Store media and household coupon campaigns are separate analytical systems.
+- PostgreSQL performs large scans and transformations; Python must not fetch the
+  full raw facts.
+
+## Steps
+
+| Step | Title | Status | Review gate |
+|---:|---|---|---|
+| 1 | Build and validate modeling panel | ✅ Done | taskcheck: READY |
+| 2 | Label promotions, episodes, and washout periods | ✅ Done | taskcheck: READY |
+| 3 | Create chronological backtest folds | 🚧 In progress | taskcheck required |
+| 4 | Build leakage-safe historical features | ⬜ Not started | taskcheck required |
+| 5 | Implement simple baseline ladder | ⬜ Not started | taskcheck required |
+| 6 | Evaluate baselines and select winner | ⬜ Not started | taskcheck required |
+| 7 | Prepare ML-ready dataset without training | ⬜ Not started | taskcheck required |
+| 8 | Train global counterfactual model | ⬜ Not started | explicit approval required |
+| 9 | Estimate promotion lift and uncertainty | ⬜ Not started | taskcheck required |
+| 10 | Analyze household coupon campaigns | ⬜ Not started | taskcheck required |
+| 11 | Measure potential cannibalization | ⬜ Not started | taskcheck required |
+| 12 | Build campaign scorecards and recommendations | ⬜ Not started | taskcheck required |
+
+## Step 1 checkpoint
+
+Materialized `analytics.modeling_panel` using the reviewed workflow.
+
+```text
+panel rows                         779,524
+ranked products                    100
+known media products               86
+known media stores                 114
+media-promotion rows               252,755
+zero-sale media rows preserved     174,822
+pre-washout normal candidates      390,387
+observed source/panel rows          203,441 / 203,441
+```
+
+Observed revenue and units match the source exactly. The build completed in
+15.09 seconds with `work_mem=8MB`. No model was trained.
+
+## Step 2 checkpoint
+
+Materialized `analytics.modeling_panel_labeled` with contiguous media episodes,
+one/two-week washout flags, overlap flags, mutually exclusive period labels, and
+normal-demand eligibility.
+
+```text
+labeled panel rows                 789,393
+media episodes                     134,790
+media-promotion rows               252,755
+one-week washout rows              146,204
+two-week washout rows              239,762
+normal rows after one-week washout 293,125
+normal rows after two-week washout 225,983
+media + campaign overlaps           45,035
+media + discount overlaps           66,424
+```
+
+The build completed in 40.66 seconds with `work_mem=8MB`. Panel grain and
+observed target totals remained unchanged. No model was trained.
+
+## Current work: Step 3
+
+Create deterministic chronological fold assignments using the fixed boundaries:
+train/rank 10–70, validation 71–80 and 81–90, final test 91–101. Media episodes
+and their washout weeks must not be split across fold boundaries. Source is under
+review and has not yet been materialized.
+
+## Reproducible commands
+
+```powershell
+$env:PGPASSWORD = "<database password>"
+$env:PYTHONPATH = "src"
+python -m promo_intelligence.build_modeling_panel --work-mem 8MB
+python -m pytest tests/test_build_modeling_panel.py tests/test_build_enriched_transactions.py
+```
