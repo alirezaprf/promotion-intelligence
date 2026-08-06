@@ -129,6 +129,19 @@ PostgreSQL, and creates `analytics.transactions_enriched`,
 
 Do not depend on a GPU. The primary path should run on a normal laptop.
 
+## Counterfactual modeling panel
+
+Build the scoped weekly panel without training a model:
+
+```powershell
+$env:PGPASSWORD = "<database password>"
+uv run python -m promo_intelligence.build_modeling_panel
+```
+
+Defaults are configured in `configs/modeling_panel.json`. Large scans and weekly
+completion remain inside PostgreSQL; Python fetches only a one-row audit. See
+`docs/MODELING_PANEL.md` for scope rules and column definitions.
+
 ## Data exploration
 
 Understand the raw files before modeling (all commands are read-only):

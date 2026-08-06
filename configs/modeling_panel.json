@@ -1,0 +1,6 @@
+{
+  "min_week": 10,
+  "max_week": 101,
+  "ranking_end_week": 70,
+  "top_products": 1000
+}
