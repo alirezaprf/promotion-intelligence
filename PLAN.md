@@ -52,10 +52,11 @@ identification assumptions and diagnostics support that language.
 | 8G | Test product-week aggregate model | ✅ Done | taskcheck: READY |
 | 8H | Test untreated-store control model | ➖ Deferred | recovery gate already met |
 | 8I | Select defensible recovery approach | ✅ Done | taskcheck: READY |
+| 8J | Build separate sub-commodity-week baseline | 🚧 In progress | taskcheck required |
 | 9 | Estimate promotion lift and uncertainty | ⬜ Not started | taskcheck required |
 | 10 | Analyze household coupon campaigns | ⬜ Not started | taskcheck required |
 | 11 | Measure potential cannibalization | ⬜ Not started | taskcheck required |
-| 12 | Build campaign scorecards and recommendations | ⬜ Not started | taskcheck required |
+| 12 | Build campaign scorecards and final report | ⬜ Not started | taskcheck required |
 
 ## Step 1 checkpoint
 
@@ -350,6 +351,42 @@ Do not run more validation-driven model searches. The untreated-store control
 design is deferred to a later causal-sensitivity check because it estimates a
 different retrospective quantity and is not needed to rescue forecast accuracy.
 Weeks 91–101 remain audit-only and cannot change this selection.
+
+## Remaining MVP execution plan
+
+### Step 8J — independent sub-commodity model
+
+Build a separate `sub_commodity_week_known_media` series using the complete
+department + commodity + sub-commodity path. Backtest 4-, 8-, and 13-week
+past-only normal medians on weeks 71–90, freeze the winner without using weeks
+91–101, and label every output so it cannot be substituted for product demand.
+
+### Step 9 — promotion effects and uncertainty
+
+Apply the frozen product-week baseline to promotion and washout episodes. Export
+actual, forecasted counterfactual, incremental revenue, lift percentage, history
+coverage, and empirical residual intervals. Do not fabricate margin, cost,
+profit, ROI, units, inventory, or causal certainty when inputs are unavailable.
+
+### Step 10 — household coupon diagnostics
+
+Keep household targeting, coupon eligibility, and redemption separate from the
+store-media counterfactual. Produce campaign-level targeted/reached/redeemed
+counts and ambiguity flags without assigning uncertain redemptions as facts.
+
+### Step 11 — potential cannibalization
+
+Use the frozen sub-commodity counterfactual as a portfolio check. Compare net
+sub-commodity residual with promoted-product residuals, flag overlapping media,
+and report only `potential_cannibalization`; never manufacture product-level
+substitution from a category total.
+
+### Step 12 — scorecards and final report
+
+Create reproducible campaign/media-episode scorecards, confidence/status flags,
+rank only comparable estimable rows, and render a concise hackathon report with
+methods, metrics, limitations, and defensible next actions. Dashboard work is
+limited to a cached-output viewer after analytical outputs pass review.
 
 ## Reproducible commands
 
