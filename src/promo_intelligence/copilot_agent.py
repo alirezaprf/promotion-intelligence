@@ -7,6 +7,8 @@ import html
 import json
 import re
 import sys
+import time
+from collections.abc import AsyncIterator
 from typing import Any
 
 from agents import (
@@ -122,6 +124,30 @@ class Copilot:
             for secret in (self.settings.api_key, self.settings.db_password):
                 error = error.replace(secret, "[REDACTED]")
             return f"Copilot error: {error}" + self._details()
+
+
+async def activity_stream(
+    copilot: Copilot, message: str, history: list[Any] | None = None
+) -> AsyncIterator[str]:
+    """Yield lightweight activity updates, then the completed answer."""
+    started = time.perf_counter()
+    task = asyncio.create_task(copilot.ask(message, history))
+    try:
+        while not task.done():
+            elapsed = int(time.perf_counter() - started)
+            if not copilot.trace:
+                activity = "🧠 Thinking and choosing the right guidance"
+            elif copilot.trace[-1]["tool"] == "load_skill":
+                activity = f"📚 Loaded skill: {copilot.trace[-1]['detail']}"
+            else:
+                status = copilot.trace[-1].get("status", "working")
+                activity = f"📊 Analysis step finished ({status}); composing answer"
+            yield f"{activity} · {elapsed}s\n\n_Please wait…_"
+            await asyncio.sleep(1)
+        yield await task
+    finally:
+        if not task.done():
+            task.cancel()
 
 
 def main() -> None:

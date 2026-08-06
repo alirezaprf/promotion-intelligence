@@ -27,6 +27,8 @@ the next task starts.
   Gradio chat with session history and visible analysis details.
 - [x] **Task 5 — Demo verification:** fixed business questions, live provider and
   database smoke tests, startup documentation, and final MVP limitations.
+- [x] **Task 6 — Visible activity:** stream lightweight progress and elapsed time
+  in Gradio while the agent is working.
 
 ## Fixed decisions
 
