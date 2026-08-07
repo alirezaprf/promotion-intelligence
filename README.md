@@ -212,6 +212,31 @@ metadata is written under `artifacts/model_recovery/product_week/runs/<run-id>/r
 It predicts at product-week grain for reporting stores with known media state;
 it is not a store-level model.
 
+Evaluate the separate positive-observed-sales SMA/WMA/EMA grid at product-week
+and product-store-week grains:
+
+```powershell
+$env:PGPASSWORD = "<database password>"
+$env:PYTHONPATH = "src"
+python -m promo_intelligence.evaluate_observed_averages
+```
+
+Build the all-product WMA-8 counterfactual table for every recorded media
+product-week with observed sales context (including explicit sparse/no-history
+statuses):
+
+```powershell
+python -m promo_intelligence.build_all_product_counterfactuals
+```
+
+See `docs/ALL_PRODUCT_WMA8_COUNTERFACTUALS.md` for the exact fallback and flag
+contract.
+
+This experiment treats zero/missing weeks as unknown and predicts sales amount
+conditional on a positive observed sale. See
+`docs/OBSERVED_SALES_AVERAGE_EVALUATION.md`; it does not automatically replace
+the frozen product-week baseline.
+
 Build the independent sub-commodity-week rolling-median baseline:
 
 ```powershell
@@ -271,31 +296,30 @@ The pipeline writes the final Markdown report, media scorecard CSV, coupon
 funnel CSV, stage metadata, and pipeline metadata under `artifacts/`. It does
 not load raw transaction or causal fact tables into Python.
 
-## Descriptive retail copilot
+## Retail campaign copilot
 
 The local hackathon copilot uses OpenRouter through the OpenAI Agents SDK. It
-answers descriptive questions about observed sales, products, stores, product
-hierarchies, recorded media activity, coupon funnels, and anonymized customer
-segments. It intentionally has no access to prediction, counterfactual,
-incremental-sales, cannibalization, margin, profit, or ROI outputs.
+answers questions about observed sales, products, stores, product hierarchies,
+recorded media activity, coupon funnels, customer segments, forecasted
+recorded-media performance, and potential cannibalization. Campaign cost and
+margin are absent, so profit and ROI remain unavailable.
 
 It has two tools: lazy-loaded Markdown skills and bounded Python execution in a
 reusable Docker container. PostgreSQL access is restricted to reviewed
 `analytics.copilot_*` views through a read-only role.
 
 After copying `.env.example` to `.env` and adding the OpenRouter key, follow
-[the one-time setup and descriptive demo](docs/COPILOT_DEMO.md).
+[the one-time setup and campaign demo](docs/COPILOT_DEMO.md).
 
 ```powershell
 $env:PYTHONPATH = "src"
 .\.copilot-venv\Scripts\python.exe copilot_app.py
 ```
 
-The agent can rank observed product/store/category sales, show weekly trends,
-compare observed sales around recorded display/mailer activity, explain coupon
-funnels, summarize dataset coverage, and compare anonymized demographic
-segments. Before/during differences are descriptive and never presented as
-promotion-caused or incremental sales.
+The agent can also compare actual episode sales with the reviewed WMA-8
+without-media forecast, explain the arithmetic and coverage, and report a
+strictly eligible same-sub-category potential-cannibalization diagnostic.
+Forecast differences are never presented as proven promotion-caused sales.
 
 ## Data exploration
 

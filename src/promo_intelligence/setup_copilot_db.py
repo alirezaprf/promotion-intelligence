@@ -9,21 +9,10 @@ from pathlib import Path
 import psycopg2
 from psycopg2 import sql
 
-from promo_intelligence.copilot import load_env
+from promo_intelligence.copilot import APPROVED_VIEW_SCHEMAS, load_env
 
 ROOT = Path(__file__).resolve().parents[2]
-APPROVED_RELATIONS = (
-    "copilot_data_overview",
-    "copilot_product_catalog",
-    "copilot_product_week_sales",
-    "copilot_store_week_sales",
-    "copilot_hierarchy_week_sales",
-    "copilot_media_product_week",
-    "copilot_media_episode_weeks",
-    "copilot_media_episode_summary",
-    "copilot_coupon_campaign_summary",
-    "copilot_demographic_week_sales",
-)
+APPROVED_RELATIONS = tuple(APPROVED_VIEW_SCHEMAS)
 
 
 def required(name: str) -> str:

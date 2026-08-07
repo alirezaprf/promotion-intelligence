@@ -1,0 +1,15 @@
+DROP MATERIALIZED VIEW IF EXISTS analytics.copilot_potential_cannibalization;
+DROP MATERIALIZED VIEW IF EXISTS analytics.copilot_campaign_performance;
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_all_product_episode_cannibalization;
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_all_product_subcommodity_wma8;
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_all_product_subcommodity_week;
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_all_product_media_episode_performance;
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_all_product_media_episode_weeks;
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_all_product_wma8_summary;
+DROP TABLE IF EXISTS analytics.model_all_product_wma8_validation;
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_all_product_wma8_counterfactuals;
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_all_product_wma8_history;
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_all_product_media_targets;
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_all_product_history_flags;
+DROP MATERIALIZED VIEW IF EXISTS analytics.model_all_product_week_periods;
+DROP TABLE IF EXISTS analytics.model_all_product_wma8_config;

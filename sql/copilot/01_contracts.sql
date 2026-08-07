@@ -1,7 +1,10 @@
 -- Descriptive-only semantic layer for the local copilot.
--- These contracts expose observed facts; none estimates a counterfactual,
--- incremental sales, causal impact, profit, ROI, or cannibalization.
+-- Most contracts expose observed facts. Two reviewed diagnostic contracts add
+-- forecasted media counterfactuals and potential cannibalization; neither is a
+-- proven causal effect, profit, or ROI calculation.
 
+DROP MATERIALIZED VIEW IF EXISTS analytics.copilot_potential_cannibalization;
+DROP MATERIALIZED VIEW IF EXISTS analytics.copilot_campaign_performance;
 DROP MATERIALIZED VIEW IF EXISTS analytics.copilot_promotion_lifecycle;
 DROP TABLE IF EXISTS analytics.copilot_subcommodity_margins;
 
@@ -592,6 +595,75 @@ CROSS JOIN coupon_summary;
 CREATE UNIQUE INDEX copilot_data_overview_singleton
     ON analytics.copilot_data_overview ((true));
 
+CREATE MATERIALIZED VIEW analytics.copilot_campaign_performance AS
+SELECT
+    performance.media_episode_id,
+    performance.product_id,
+    performance.department,
+    performance.commodity_desc,
+    performance.sub_commodity_desc,
+    performance.episode_start_week,
+    performance.episode_end_week,
+    performance.episode_weeks,
+    performance.estimated_weeks,
+    performance.estimate_coverage_rate,
+    performance.estimate_coverage_status,
+    performance.actual_sales_all_weeks,
+    performance.actual_sales_comparable_weeks,
+    performance.counterfactual_sales_comparable_weeks,
+    performance.comparable_incremental_sales_value,
+    performance.comparable_lift_pct,
+    performance.full_episode_incremental_sales_value,
+    performance.sales_verdict,
+    performance.sales_based_better_without_media,
+    performance.sparse_fallback_weeks,
+    performance.has_no_normal_week_in_observed_data,
+    performance.has_display,
+    performance.has_mailer,
+    performance.profit_status,
+    performance.analysis_status,
+    'Actual minus forecasted-without-media sales on estimable weeks. '
+        'An episode verdict is available only with full week coverage.'::text
+        AS interpretation
+FROM analytics.model_all_product_media_episode_performance AS performance;
+
+CREATE UNIQUE INDEX copilot_campaign_performance_key
+    ON analytics.copilot_campaign_performance (media_episode_id);
+
+CREATE MATERIALIZED VIEW analytics.copilot_potential_cannibalization AS
+SELECT
+    diagnostic.media_episode_id,
+    diagnostic.product_id,
+    diagnostic.department,
+    diagnostic.commodity_desc,
+    diagnostic.sub_commodity_desc,
+    diagnostic.episode_start_week,
+    diagnostic.episode_end_week,
+    diagnostic.compared_weeks,
+    diagnostic.full_product_coverage,
+    diagnostic.full_category_coverage,
+    diagnostic.has_overlapping_subcommodity_promotions,
+    diagnostic.product_actual_sales,
+    diagnostic.product_counterfactual_sales,
+    diagnostic.product_incremental_sales_value,
+    diagnostic.category_actual_sales,
+    diagnostic.category_counterfactual_sales,
+    diagnostic.category_incremental_sales_value,
+    diagnostic.other_products_net_residual,
+    diagnostic.potential_cannibalized_sales_value,
+    diagnostic.potential_cannibalization_rate,
+    diagnostic.cannibalization_status,
+    diagnostic.causal_claim,
+    diagnostic.analysis_status,
+    'Potential cannibalization is max(product incremental minus sub-category '
+        'incremental, 0). Independent forecast error or unavailable products '
+        'can produce the same pattern; this does not prove switching.'::text
+        AS interpretation
+FROM analytics.model_all_product_episode_cannibalization AS diagnostic;
+
+CREATE UNIQUE INDEX copilot_potential_cannibalization_key
+    ON analytics.copilot_potential_cannibalization (media_episode_id);
+
 DO $$
 BEGIN
     IF (SELECT count(*) FROM analytics.copilot_data_overview) <> 1 THEN
@@ -633,6 +705,32 @@ BEGIN
         RAISE EXCEPTION 'Invalid descriptive coupon funnel counts';
     END IF;
 
+    IF EXISTS (
+        SELECT 1
+        FROM analytics.copilot_campaign_performance
+        WHERE analysis_status
+            <> 'FORECASTED_COUNTERFACTUAL_NOT_PROVEN_CAUSAL_EFFECT'
+           OR (
+               estimate_coverage_status <> 'FULL_COVERAGE'
+               AND full_episode_incremental_sales_value IS NOT NULL
+           )
+    ) THEN
+        RAISE EXCEPTION 'Invalid copilot campaign performance contract';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM analytics.copilot_potential_cannibalization
+        WHERE causal_claim
+           OR (
+               cannibalization_status
+                   <> 'ESTIMABLE_POTENTIAL_CANNIBALIZATION'
+               AND potential_cannibalized_sales_value IS NOT NULL
+           )
+    ) THEN
+        RAISE EXCEPTION 'Invalid copilot potential-cannibalization contract';
+    END IF;
+
 END $$;
 
 ANALYZE analytics.copilot_product_catalog;
@@ -644,3 +742,5 @@ ANALYZE analytics.copilot_media_episode_weeks;
 ANALYZE analytics.copilot_media_episode_summary;
 ANALYZE analytics.copilot_coupon_campaign_summary;
 ANALYZE analytics.copilot_demographic_week_sales;
+ANALYZE analytics.copilot_campaign_performance;
+ANALYZE analytics.copilot_potential_cannibalization;

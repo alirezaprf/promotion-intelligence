@@ -1,0 +1,13 @@
+{
+  "build_name": "all_product_media_wma8_counterfactuals",
+  "target_scope": "all_recorded_media_product_weeks_with_observed_sales_context",
+  "history_window_observations": 8,
+  "minimum_wma_history": 2,
+  "washout_weeks": 2,
+  "history_rule": "prior_observed_nonpromotion_nonwashout_product_weeks_with_positive_sales_only",
+  "promotion_rule": "any_recorded_media_coupon_or_transaction_discount_signal",
+  "wma_rule": "linear_weights_oldest_1_to_newest_n",
+  "sparse_history_fallback": "mean_of_available_positive_normal_history_when_exactly_one_exists",
+  "zero_policy": "exclude_zero_negative_and_missing_sales_from_counterfactual_history",
+  "causal_claim": false
+}

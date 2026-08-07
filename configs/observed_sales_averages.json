@@ -1,0 +1,17 @@
+{
+  "experiment_name": "positive_observed_sales_averages",
+  "validation_folds": ["validation_1", "validation_2"],
+  "grains": ["product_week_known_media", "product_store_week_all"],
+  "methods": ["sma", "wma", "ema"],
+  "windows": [4, 8, 13],
+  "minimum_history": 2,
+  "history_rule": "prior_fully_normal_positive_observed_sales_only",
+  "target_rule": "fully_normal_positive_observed_sales_only",
+  "wma_rule": "linear_weights_oldest_1_to_newest_n",
+  "ema_rule": "normalized_exponential_weights_alpha_2_over_window_plus_1",
+  "acceptance": {
+    "minimum_coverage_each_fold": 0.8,
+    "maximum_wape_each_fold": 0.9,
+    "maximum_absolute_bias_each_fold": 0.25
+  }
+}

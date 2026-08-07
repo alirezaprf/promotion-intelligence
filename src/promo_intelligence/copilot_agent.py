@@ -34,6 +34,7 @@ class Copilot:
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or Settings.from_env()
         self.trace: list[dict[str, str]] = []
+        self.loaded_skills: set[str] = set()
         self.client = AsyncOpenAI(
             api_key=self.settings.api_key,
             base_url=self.settings.base_url,
@@ -44,8 +45,20 @@ class Copilot:
         @function_tool(name_override="load_skill")
         def load_skill_tool(name: str) -> str:
             """Load an allowlisted guidance document by its catalog name."""
+            if name not in self.loaded_skills and len(self.loaded_skills) >= 2:
+                return json.dumps(
+                    {
+                        "error": "Two-skill limit reached",
+                        "instruction": (
+                            "Use the already loaded domain skill and sql_guidance; "
+                            "do not load another skill."
+                        ),
+                    }
+                )
             result = load_skill(name)
-            self.trace.append({"tool": "load_skill", "detail": name})
+            if name not in self.loaded_skills:
+                self.loaded_skills.add(name)
+                self.trace.append({"tool": "load_skill", "detail": name})
             return json.dumps(result)
 
         @function_tool(name_override="execute_python")
@@ -115,6 +128,7 @@ class Copilot:
         if not message.strip():
             return "Please enter a question."
         self.trace = []
+        self.loaded_skills = set()
         try:
             result = await Runner.run(
                 self.agent,

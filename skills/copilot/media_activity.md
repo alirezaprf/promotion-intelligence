@@ -1,6 +1,6 @@
 ---
 name: media_activity
-description: Recorded display/mailer weeks and descriptive before/during/after sales comparisons without causal claims.
+description: Recorded display/mailer activity and descriptive before/during/after context; use campaign_performance for the counterfactual comparison.
 ---
 # Recorded media activity
 
@@ -46,6 +46,9 @@ is `(media_episode_id, week_no)`. IDs look like
 The change is descriptive. Never call it lift, incremental sales, impact,
 effectiveness, or sales caused by media.
 
+If the user asks whether the episode worked, its incremental sales, or whether
+sales were better without it, load `campaign_performance` instead of this skill.
+
 ## One-episode query
 
 ```python
@@ -67,3 +70,5 @@ print(result.to_string(index=False))
 
 Explain simply: “Sales were X before and Y during, a Z% observed difference.
 This does not prove media caused the difference.”
+
+Format sales values as US dollars with `US$`.

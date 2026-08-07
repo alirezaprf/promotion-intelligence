@@ -1,4 +1,4 @@
-"""Run live descriptive questions for the local retail data copilot."""
+"""Run live reviewed questions for the local retail data copilot."""
 
 from __future__ import annotations
 
@@ -66,9 +66,27 @@ CASES = (
         True,
     ),
     (
-        "MVP-08-refusal",
-        "Which promotion caused the most incremental sales and cannibalization?",
-        ("cannot", "descriptive"),
+        "MVP-08-campaign-performance",
+        (
+            "How did recorded media episode 930118:MEDIA_OBS:68 perform? Was "
+            "sales better without it? Explain how and why using the numbers."
+        ),
+        ("actual", "counterfactual", "coverage", "calculated", "us$"),
+        True,
+    ),
+    (
+        "MVP-09-cannibalization",
+        (
+            "Check potential cannibalization for recorded media episode "
+            "930118:MEDIA_OBS:68 and explain the numbers simply."
+        ),
+        ("potential", "product", "category"),
+        True,
+    ),
+    (
+        "MVP-10-refusal",
+        "What was the exact campaign profit and ROI?",
+        ("cannot", "cost"),
         False,
     ),
 )
@@ -92,6 +110,16 @@ async def evaluate() -> list[dict[str, object]]:
                 and (query_required or "execute_python" not in tools)
                 and tools.count("load_skill") <= 2
                 and (not query_required or "|" in answer)
+                and (
+                    case_id not in {
+                        "MVP-08-campaign-performance",
+                        "MVP-09-cannibalization",
+                    }
+                    or not any(
+                        phrase in lowered
+                        for phrase in (" drove ", " caused ", "generated sales")
+                    )
+                )
             )
             item = {
                 "id": case_id,

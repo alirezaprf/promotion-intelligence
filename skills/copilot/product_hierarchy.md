@@ -69,6 +69,8 @@ print(result.to_string(index=False))
 Call these observed sales comparisons—not category performance caused by a
 promotion.
 
+Format sales and discount values as US dollars with `US$`.
+
 The physical meaning and scale of `units` are not standardized in the reviewed
 data. Never guess that a value represents gallons, litres, ounces, packages, or
 individual items from the department or product description. If the quantity

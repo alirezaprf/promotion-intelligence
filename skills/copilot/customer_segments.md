@@ -27,8 +27,7 @@ are included.
 from copilot_runtime import query
 
 result = query("""
-SELECT segment_value, sum(sales_value) AS sales_value,
-       sum(units) AS units
+SELECT segment_value, sum(sales_value) AS sales_value
 FROM analytics.copilot_demographic_week_sales
 WHERE segment_type = %(segment_type)s
   AND week_no BETWEEN %(start_week)s AND %(end_week)s
@@ -42,3 +41,5 @@ Do not sum `households` or `baskets` across weeks: the same household or basket
 can be counted in more than one row. Describe results as observed transaction
 sales for households with known descriptors. Do not infer preferences,
 causality, or personal characteristics beyond the provided segment label.
+Format `sales_value` as US dollars with `US$`; `units` is not a monetary field.
+Query and discuss `units` only when the user explicitly requests quantity.

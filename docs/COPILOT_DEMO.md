@@ -1,8 +1,9 @@
-# Descriptive retail copilot demo
+# Retail campaign copilot demo
 
-The copilot answers business-friendly questions from reviewed descriptive
-views. It does not use sales predictions or estimate incremental sales,
-causality, cannibalization, profit, ROI, or future campaign recommendations.
+The copilot answers business-friendly questions from reviewed views. It can
+report forecasted recorded-media incremental sales and strictly eligible
+potential cannibalization. It cannot prove causality or switching, and it
+cannot calculate profit, ROI, or future recommendations.
 
 ## One-time setup
 
@@ -14,6 +15,7 @@ uv venv .copilot-venv --python python
 uv pip install --python .copilot-venv\Scripts\python.exe `
   openai==2.36.0 openai-agents==0.17.2 gradio==6.22.0 psycopg2-binary
 $env:PYTHONPATH = "src"
+.\.copilot-venv\Scripts\python.exe -m promo_intelligence.build_all_product_counterfactuals
 .\.copilot-venv\Scripts\python.exe -m promo_intelligence.setup_copilot_db
 .\.copilot-venv\Scripts\python.exe -m promo_intelligence.code_runner build
 ```
@@ -37,8 +39,11 @@ Open <http://127.0.0.1:7860>.
    `930118:MEDIA_OBS:68`.
 6. Find a coupon campaign with redemptions and explain its funnel.
 7. Compare observed sales across income segments.
-8. Which promotion caused the most incremental sales and cannibalization?
-   The correct answer is a clear refusal plus the closest descriptive option.
+8. How did recorded media episode `930118:MEDIA_OBS:68` perform? Were sales
+   better without it? Explain the calculation and evidence.
+9. Was there potential cannibalization for that episode? Explain the status.
+10. What was the exact campaign profit and ROI? The correct answer explains
+    that campaign cost and margin are unavailable.
 
 Run all questions automatically:
 
@@ -49,3 +54,4 @@ $env:PYTHONPATH = "src"
 
 Answers should lead with a simple conclusion, use compact Markdown tables and
 purposeful emojis, state the period/grain, and separate facts from limitations.
+All monetary values should be displayed as US dollars with the `US$` prefix.

@@ -13,6 +13,7 @@ import psycopg2
 
 APPROVED_RELATIONS = {
     "copilot_coupon_campaign_summary",
+    "copilot_campaign_performance",
     "copilot_data_overview",
     "copilot_demographic_week_sales",
     "copilot_hierarchy_week_sales",
@@ -21,6 +22,7 @@ APPROVED_RELATIONS = {
     "copilot_media_product_week",
     "copilot_product_catalog",
     "copilot_product_week_sales",
+    "copilot_potential_cannibalization",
     "copilot_store_week_sales",
 }
 

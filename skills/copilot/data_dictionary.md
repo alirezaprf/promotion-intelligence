@@ -1,12 +1,12 @@
 ---
 name: data_dictionary
-description: Route descriptive questions to the correct reviewed view and preserve each view's grain.
+description: Route questions to reviewed observed, campaign-performance, and potential-cannibalization views while preserving grain.
 ---
-# Descriptive data contracts
+# Approved data contracts
 
-The copilot exposes observed facts only. It has no sales-prediction,
-counterfactual, incremental-sales, causal-effect, profit, ROI, recommendation,
-or cannibalization contract.
+Most views expose observed facts. Two reviewed views expose forecasted
+counterfactual campaign performance and potential cannibalization. Neither
+proves causality. Profit, ROI, and future recommendations remain unavailable.
 
 ## View routing
 
@@ -22,13 +22,22 @@ or cannibalization contract.
 | `copilot_media_episode_summary` | one consecutive recorded-media episode | observed before/during/after comparison |
 | `copilot_coupon_campaign_summary` | one household coupon campaign | targeting, reach, eligible purchase and redemption funnel |
 | `copilot_demographic_week_sales` | demographic segment × week | observed sales by age, income and household descriptors |
+| `copilot_campaign_performance` | one recorded-media episode | actual versus forecasted-without-media sales, coverage, lift and sales verdict |
+| `copilot_potential_cannibalization` | one recorded-media episode | potential same-sub-category sales offset and eligibility status |
+
+The system prompt contains the exact complete column manifest for every view.
+Do not query a view merely to discover its columns. Prefer explicit columns;
+`SELECT *` is acceptable for a genuinely needed, tightly bounded complete row.
 
 ## Shared meanings
 
-- `sales_value` is net observed sales from transactions. The currency is not
-  provided; say **sales-value units**, never add a currency symbol.
+- `sales_value` is net observed sales from transactions in **US dollars
+  (USD)**. Format monetary answers with the `US$` prefix, for example
+  `US$1,234.56`. The same rule applies to discount, counterfactual,
+  incremental-sales-value, and potential-cannibalization-value fields.
 - `units` is net transaction quantity. It can include returns and non-standard
-  retail items, so do not automatically label it physical “units sold.”
+  retail items, so do not automatically label it physical “units sold.” It is
+  never a US-dollar measure.
 - Discount-value columns reverse the raw discount sign so ordinary discount
   spend is positive. Net reversals/returns can still make a result negative.
 - `households`, `baskets`, and `stores_with_sales` are distinct counts within
@@ -59,6 +68,7 @@ print(result.to_string(index=False))
 
 - Join product sales to the catalog on `product_id` only.
 - Join media episode summary to episode weeks on `media_episode_id`.
+- Join campaign performance to potential cannibalization on `media_episode_id`.
 - Join media product-week to product sales on `(product_id, week_no)`.
 - Do not join coupon campaigns to media episodes: they represent different
   programs and treatment populations.
@@ -67,13 +77,13 @@ print(result.to_string(index=False))
 
 ## Unsupported questions
 
-State plainly that the current descriptive layer cannot establish:
+State plainly that the available data cannot establish:
 
-- sales caused by a promotion;
-- incremental sales or a no-promotion baseline;
-- true cannibalization or product switching;
+- proven sales caused by a promotion (the reviewed value is forecast-based);
+- true cannibalization or customer-level product switching;
 - profit, margin, ROI, or campaign cost;
 - the best future promotion or automatic budget recommendation.
 
-For promotion questions, offer the observed before/during/after comparison and
-explicitly say that other business changes may explain the difference.
+For recorded-media performance, use `copilot_campaign_performance`, not a
+before/during subtraction. For coupon campaigns, only the descriptive coupon
+funnel is available; do not apply the media counterfactual to coupon programs.

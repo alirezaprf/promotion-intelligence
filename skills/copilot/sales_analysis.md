@@ -43,7 +43,7 @@ from copilot_runtime import query
 result = query("""
 SELECT product_id, min(department) AS department,
        min(commodity_desc) AS commodity_desc,
-       sum(sales_value) AS sales_value, sum(units) AS units
+       sum(sales_value) AS sales_value
 FROM analytics.copilot_product_week_sales
 WHERE week_no BETWEEN %(start_week)s AND %(end_week)s
 GROUP BY product_id
@@ -59,7 +59,7 @@ Product trend:
 from copilot_runtime import query
 
 result = query("""
-SELECT week_no, sales_value, units, stores_with_sales,
+SELECT week_no, sales_value, stores_with_sales,
        retail_discount_value, coupon_discount_value,
        has_recorded_media_on_sales
 FROM analytics.copilot_product_week_sales
@@ -89,8 +89,11 @@ print(result.to_string(index=False))
 ## Interpretation rules
 
 - State the exact period and grain.
+- Format sales and discount values as US dollars with `US$`; do not apply a
+  currency prefix to `units`, counts, or percentages.
 - For percentage change, return both periods' values and guard division by zero.
 - A high discount value is discount spend, not proof that discounts increased
   sales.
 - Product/store rankings are rankings of observed sales, not profitability.
 - Negative sales or units can reflect net returns; do not silently remove them.
+- Add `units` to a query only when the user asks about quantity.

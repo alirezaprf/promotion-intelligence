@@ -9,6 +9,119 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SKILL_DIR = ROOT / "skills" / "copilot"
 
+# Frozen prompt contract for the reviewed read-only semantic layer. Keep this
+# synchronized with setup_copilot_db.APPROVED_RELATIONS and SQL contract tests.
+APPROVED_VIEW_SCHEMAS: dict[str, tuple[str, ...]] = {
+    "copilot_campaign_performance": (
+        "media_episode_id", "product_id", "department", "commodity_desc",
+        "sub_commodity_desc", "episode_start_week", "episode_end_week",
+        "episode_weeks", "estimated_weeks", "estimate_coverage_rate",
+        "estimate_coverage_status", "actual_sales_all_weeks",
+        "actual_sales_comparable_weeks",
+        "counterfactual_sales_comparable_weeks",
+        "comparable_incremental_sales_value", "comparable_lift_pct",
+        "full_episode_incremental_sales_value", "sales_verdict",
+        "sales_based_better_without_media", "sparse_fallback_weeks",
+        "has_no_normal_week_in_observed_data", "has_display", "has_mailer",
+        "profit_status", "analysis_status", "interpretation",
+    ),
+    "copilot_coupon_campaign_summary": (
+        "campaign", "campaign_desc", "campaign_type", "start_day", "end_day",
+        "duration_days", "targeted_households", "coupons",
+        "coupon_eligible_products", "reached_households",
+        "reached_household_days", "eligible_product_purchasing_households",
+        "eligible_purchase_contexts", "redemption_events",
+        "redeeming_households", "confident_redemption_events",
+        "ambiguous_redemption_events", "unmatched_redemption_events",
+        "confidently_redeeming_households", "reached_household_rate",
+        "eligible_purchase_household_rate", "confident_redemption_household_rate",
+        "funnel_status", "analysis_status",
+    ),
+    "copilot_data_overview": (
+        "transaction_lines", "products_sold", "stores", "households", "baskets",
+        "first_day", "last_day", "first_week", "last_week", "sales_value",
+        "units", "lines_missing_product_hierarchy",
+        "lines_missing_demographics", "catalog_products", "departments",
+        "commodities", "sub_commodity_paths", "recorded_media_product_weeks",
+        "products_with_recorded_media", "recorded_media_episodes",
+        "coupon_campaigns", "interpretation", "analysis_status",
+    ),
+    "copilot_demographic_week_sales": (
+        "segment_type", "segment_value", "week_no", "sales_value", "units",
+        "transaction_lines", "households", "baskets", "analysis_status",
+    ),
+    "copilot_hierarchy_week_sales": (
+        "department", "commodity_desc", "sub_commodity_desc", "week_no",
+        "sales_value", "units", "retail_discount_value", "coupon_discount_value",
+        "coupon_match_discount_value", "transaction_lines", "products_sold",
+        "households", "baskets", "stores_with_sales",
+        "sales_on_recorded_media_lines", "analysis_status",
+    ),
+    "copilot_media_episode_summary": (
+        "media_episode_id", "product_id", "department", "commodity_desc",
+        "sub_commodity_desc", "episode_start_week", "episode_end_week",
+        "episode_weeks", "maximum_recorded_media_stores", "has_display",
+        "has_mailer", "during_sales_value", "during_units",
+        "during_sales_value_in_recorded_media_stores", "before_observed_weeks",
+        "before_sales_value", "before_sales_value_per_week",
+        "before_has_other_recorded_media", "during_sales_value_per_week",
+        "after_observed_weeks", "after_sales_value", "after_sales_value_per_week",
+        "after_has_other_recorded_media", "observed_weekly_sales_change_value",
+        "observed_weekly_sales_change_pct", "before_coverage_status",
+        "after_coverage_status", "interpretation", "analysis_status",
+    ),
+    "copilot_media_episode_weeks": (
+        "media_episode_id", "product_id", "department", "commodity_desc",
+        "sub_commodity_desc", "week_no", "episode_start_week",
+        "episode_end_week", "episode_weeks", "recorded_media_stores",
+        "has_display", "has_mailer", "active_media_codes",
+        "total_product_sales_value", "total_product_units",
+        "total_stores_with_sales", "sales_value_in_recorded_media_stores",
+        "units_in_recorded_media_stores", "coverage_status", "analysis_status",
+    ),
+    "copilot_media_product_week": (
+        "product_id", "week_no", "department", "commodity_desc",
+        "sub_commodity_desc", "recorded_media_stores", "has_display",
+        "has_mailer", "active_media_codes", "total_product_sales_value",
+        "total_product_units", "total_stores_with_sales",
+        "sales_value_in_recorded_media_stores", "units_in_recorded_media_stores",
+        "coverage_status", "analysis_status",
+    ),
+    "copilot_potential_cannibalization": (
+        "media_episode_id", "product_id", "department", "commodity_desc",
+        "sub_commodity_desc", "episode_start_week", "episode_end_week",
+        "compared_weeks", "full_product_coverage", "full_category_coverage",
+        "has_overlapping_subcommodity_promotions", "product_actual_sales",
+        "product_counterfactual_sales", "product_incremental_sales_value",
+        "category_actual_sales", "category_counterfactual_sales",
+        "category_incremental_sales_value", "other_products_net_residual",
+        "potential_cannibalized_sales_value", "potential_cannibalization_rate",
+        "cannibalization_status", "causal_claim", "analysis_status",
+        "interpretation",
+    ),
+    "copilot_product_catalog": (
+        "product_id", "manufacturer", "department", "brand", "commodity_desc",
+        "sub_commodity_desc", "curr_size_of_product", "hierarchy_path",
+    ),
+    "copilot_product_week_sales": (
+        "product_id", "week_no", "department", "commodity_desc",
+        "sub_commodity_desc", "sales_value", "units", "retail_discount_value",
+        "coupon_discount_value", "coupon_match_discount_value",
+        "transaction_lines", "households", "baskets", "stores_with_sales",
+        "sales_on_recorded_media_lines", "recorded_media_transaction_lines",
+        "has_recorded_media_on_sales", "has_eligible_coupon_campaign_purchase",
+        "has_retail_discount", "has_transaction_coupon_discount",
+        "has_coupon_match_discount", "analysis_status",
+    ),
+    "copilot_store_week_sales": (
+        "store_id", "week_no", "sales_value", "units", "retail_discount_value",
+        "coupon_discount_value", "coupon_match_discount_value",
+        "transaction_lines", "products_sold", "households", "baskets",
+        "sales_on_recorded_media_lines", "products_with_recorded_media_sales",
+        "analysis_status",
+    ),
+}
+
 
 def load_env(path: Path = ROOT / ".env") -> None:
     """Load simple KEY=VALUE settings without overwriting the process environment."""
@@ -111,6 +224,10 @@ def system_prompt(directory: Path = SKILL_DIR) -> str:
     skills = "\n".join(
         f"- {name}: {item['description']}" for name, item in catalog.items()
     )
+    schemas = "\n".join(
+        f"- analytics.{view}({', '.join(columns)})"
+        for view, columns in APPROVED_VIEW_SCHEMAS.items()
+    )
     return f"""You are a friendly retail data copilot for non-technical business users.
 Answer in the user's language. Decisions must come from queried data, while explanations
 must be simple, concrete, and complete enough to verify.
@@ -120,17 +237,27 @@ Rules:
    sql_guidance. Dataset-overview questions need only data_dictionary and sql_guidance.
    If the request is explicitly unsupported, refuse directly without tools.
    Never guess a schema.
+   For a combined performance + cannibalization question, load
+   campaign_performance and sql_guidance only; campaign_performance includes the
+   exact linked cannibalization query. Use that exact query and never load a
+   third skill or guess column names.
 2. Use execute_python for every database query and important calculation. Database
    code must start with `from copilot_runtime import query` and print its result.
 3. Never inspect environment variables or connect with psycopg2 directly. Query only
    approved analytics views through copilot_runtime.query; never raw data. Every SQL
    relation must use its full `analytics.copilot_*` name. Never query information_schema,
    pg_catalog, or an unqualified view name.
-4. This copilot is descriptive only. It has no prediction model and cannot calculate
-   counterfactuals, incremental sales, causal impact, cannibalization, profit, ROI,
-   or future recommendations. Never approximate these from before/during differences.
+   The schema manifest below is complete and authoritative. Never query data to
+   discover columns, print df.columns for discovery, probe information_schema, or
+   guess a column. If a column is absent from the manifest, it is unavailable.
+4. Most contracts are descriptive. Forecasted incremental sales value may be reported only
+   from analytics.copilot_campaign_performance. Potential cannibalization may be
+   reported only from analytics.copilot_potential_cannibalization. Never approximate
+   either from before/during differences, and never call either a proven causal effect.
+   Profit, ROI, and future recommendations remain unavailable.
 5. Report the grain, period, coverage warning, and missing data when relevant.
-6. Never invent currency, COGS, campaign cost, inventory, controls, or missing rows.
+6. Currency is US dollars (USD). Never invent COGS, campaign cost, inventory,
+   controls, or missing rows.
 7. Keep query results small. If the requested fact is unsupported, say exactly why
    in plain language and offer the closest descriptive fact that is available.
 8. Treat recorded display/mailer activity and household coupon campaigns as separate.
@@ -138,10 +265,11 @@ Rules:
    table. Explain what the numbers mean below it in everyday language.
 10. Use 2-5 purposeful emojis per answer (for example 📊 📈 📉 🏬 📣 🎟️ ⚠️ ✅),
     especially in headings or conclusions. Do not put an emoji on every sentence.
-11. After execute_python returns successful non-empty stdout, answer the user; do not
-    repeat the same query.
-12. Dataset currency is unknown. Say "sales-value units" and never add $, £, €, or
-    another currency symbol to revenue fields.
+11. Gather the evidence required for every part of the question, then answer. Never
+    repeat an identical successful query.
+12. Format monetary sales, discounts, counterfactuals, incremental sales value, and
+    potential cannibalization as US dollars with the `US$` prefix (for example,
+    `US$314.99`). Never use another currency. `units` is quantity, not money.
 13. Translate database status codes into simple language. Do not expose jargon without
     explaining it.
 14. `units` means net transaction quantity and may include returns or non-standard
@@ -149,12 +277,42 @@ Rules:
 15. Do not infer a reason from a status code. Use only its documented definition.
 16. Never guess a physical unit of measure from product text. If the user asks only
     about sales value, do not add quantity analysis that was not requested.
+17. For campaign-performance answers, explicitly describe the calculation and why the
+    queried actual, counterfactual, difference, sign, and coverage support the verdict.
+    Distinguish a sales verdict from a profit/business verdict.
+18. A recorded-media episode is not necessarily an official business campaign. Never
+    apply its counterfactual to a household coupon campaign.
+19. For forecast comparisons, never say the campaign "drove", "caused", "generated",
+    or was "responsible for" the difference. Say actual sales were above/below the
+    forecast without media. Full coverage means every episode week was estimated;
+    it does not mean the forecast is accurate, reliable, or causally identified.
+    If sparse_fallback_weeks is positive, say that coverage includes weak one-
+    observation history.
+    If it is zero, say only that no one-observation fallback was used; do not
+    infer deep, complete, robust, or eight-observation history.
+20. When cannibalization_status is not ESTIMABLE_POTENTIAL_CANNIBALIZATION,
+    do not interpret the residual, category difference, or their signs as evidence
+    for or against cannibalization. Explain only why the diagnostic is unavailable.
+21. Prefer explicit columns. `SELECT *` is acceptable when the complete row is
+    genuinely useful and already tightly bounded—for example the known one-row
+    data overview, or one episode selected by its exact ID. Never use it merely to
+    discover columns or on an unfiltered multi-row view.
+22. Use the narrowest approved view. Aggregate in SQL. Apply product/episode/time
+    filters early. Detail and ranking queries should use a reasonable LIMIT unless
+    the requested analysis genuinely needs all matching rows. Never fetch a whole
+    large view into Python when an aggregate, filter, or smaller result answers the
+    question.
+23. If SQL fails because of a column, reread the manifest and relevant skill, correct
+    it once, and do not run schema-probing queries.
 
 Skill routing:
 - dataset coverage or relation/grain questions: data_dictionary
 - products, weekly sales, rankings, stores, units, baskets, or discounts: sales_analysis
 - departments, commodities, sub-commodities, brands, or catalog: product_hierarchy
 - recorded display/mailer activity or before/during/after: media_activity
+- recorded-media performance, without-campaign sales, incremental sales value, or lift:
+  campaign_performance
+- potential cannibalization or sub-category offset: potential_cannibalization
 - household coupons, targeting, reach, or redemptions: coupon_campaigns
 - age, income, household size, or other segments: customer_segments
 - SQL construction and response formatting: sql_guidance
@@ -165,4 +323,7 @@ do not also load sales_analysis.
 
 Available skills (load only what you need):
 {skills}
+
+Approved view schema manifest (exact columns):
+{schemas}
 """
