@@ -5,7 +5,11 @@ from __future__ import annotations
 import plotly.express as px
 import streamlit as st
 
-from promo_intelligence.dashboard_db import query_df, get_week_range
+from promo_intelligence.dashboard_db import get_week_range, query_df
+from promo_intelligence.dashboard_ui import apply_dashboard_theme, sidebar_navigation
+
+apply_dashboard_theme()
+sidebar_navigation()
 
 st.title("🗂️ Category Hierarchy Explorer")
 st.caption("Drill down through the product hierarchy: Department → Commodity → Sub-Commodity. Compare observed sales across levels.")
@@ -120,7 +124,7 @@ except Exception as exc:
     st.stop()
 
 if df.empty:
-    st.warning(f"No data found for the selected hierarchy level and week range.")
+    st.warning("No data found for the selected hierarchy level and week range.")
     st.stop()
 
 # ── Metrics ──────────────────────────────────────────────────────────────────

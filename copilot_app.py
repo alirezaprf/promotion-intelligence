@@ -351,19 +351,43 @@ footer { display: none !important; }
   color: var(--ink) !important;
 }
 
+#retail-chatbot .bot .message-content,
 #retail-chatbot .bot .prose,
-#retail-chatbot .bot p,
-#retail-chatbot .bot li,
-#retail-chatbot .bot th,
-#retail-chatbot .bot td,
-#retail-chatbot [data-testid="bot"] p,
-#retail-chatbot [data-testid="bot"] li {
+#retail-chatbot .bot :is(h1, h2, h3, h4, h5, h6, p, li, strong, em, blockquote, th, td),
+#retail-chatbot [data-testid="bot"] .message-content,
+#retail-chatbot [data-testid="bot"] :is(h1, h2, h3, h4, h5, h6, p, li, strong, em, blockquote, th, td) {
   color: var(--ink) !important;
 }
 
 #retail-chatbot .bot a,
 #retail-chatbot [data-testid="bot"] a {
   color: #087B59 !important;
+}
+
+/* Gradio renders response actions outside the white message bubble. */
+#retail-chatbot :is(.message-buttons-left, .message-buttons-right).bubble {
+  overflow: hidden !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  background: white !important;
+  box-shadow: 0 4px 12px rgba(23, 35, 60, 0.08) !important;
+}
+
+#retail-chatbot :is(.message-buttons-left, .message-buttons-right).bubble .icon-button-wrapper,
+#retail-chatbot :is(.message-buttons-left, .message-buttons-right).bubble button.icon-button {
+  border-color: var(--line) !important;
+  background: white !important;
+  color: var(--ink) !important;
+}
+
+#retail-chatbot :is(.message-buttons-left, .message-buttons-right).bubble button.icon-button:hover {
+  background: var(--mint-soft) !important;
+  color: #087B59 !important;
+}
+
+#retail-chatbot :is(.message-buttons-left, .message-buttons-right).bubble button.icon-button svg {
+  color: inherit !important;
+  stroke: currentColor !important;
 }
 
 #retail-chatbot pre,

@@ -5,7 +5,11 @@ from __future__ import annotations
 import plotly.express as px
 import streamlit as st
 
-from promo_intelligence.dashboard_db import query_df, get_week_range
+from promo_intelligence.dashboard_db import get_week_range, query_df
+from promo_intelligence.dashboard_ui import apply_dashboard_theme, sidebar_navigation
+
+apply_dashboard_theme()
+sidebar_navigation()
 
 st.title("🏬 Store Performance")
 st.caption("Compare observed sales, units, products, and households across stores.")

@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import plotly.express as px
-import pandas as pd
 import streamlit as st
 
 from promo_intelligence.dashboard_db import query_df
+from promo_intelligence.dashboard_ui import apply_dashboard_theme, sidebar_navigation
+
+apply_dashboard_theme()
+sidebar_navigation()
 
 st.title("🎟️ Coupon Campaign Performance")
 st.caption("Descriptive household coupon campaign funnel — targeting, reach, eligible purchases, and redemptions.")
