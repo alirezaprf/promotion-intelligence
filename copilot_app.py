@@ -15,6 +15,11 @@ if str(SRC_DIR) not in sys.path:
 from promo_intelligence.code_runner import start_container, stop_container
 from promo_intelligence.copilot import Settings
 from promo_intelligence.copilot_agent import Copilot, activity_stream
+from promo_intelligence.copilot_session import (
+    append_exchange,
+    execution_audit_html,
+    normalize_history,
+)
 
 INK = "#17233C"
 MINT = "#12A97B"
@@ -171,6 +176,105 @@ footer { display: none !important; }
   border-radius: 7px;
   background: rgba(236,107,94,.12);
   color: #FFACA3;
+}
+
+#execution-audit { margin-top: 18px; }
+.execution-audit {
+  padding-top: 18px;
+  border-top: 1px solid rgba(255,255,255,.12);
+}
+.audit-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.audit-kicker {
+  color: #7AE1C1;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .07em;
+}
+.audit-title-row h3 { margin: 4px 0 0; color: white; font-size: 16px; }
+.audit-state {
+  flex: none;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.audit-complete { background: rgba(18,169,123,.14); color: #83E3C6; }
+.audit-running { background: rgba(233,169,35,.14); color: #FFD37A; }
+.audit-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.audit-meta > div {
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 9px;
+  background: rgba(255,255,255,.035);
+}
+.audit-meta span { display: block; color: #8F9DB2; font-size: 9px; }
+.audit-meta strong, .audit-meta code {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 4px;
+  color: #F2F5F9;
+  font-size: 11px;
+  font-weight: 600;
+}
+.audit-meta code { text-align: left; font-family: "IBM Plex Mono", monospace; }
+.audit-steps { margin-top: 12px; }
+.audit-empty {
+  padding: 12px;
+  border: 1px dashed rgba(255,255,255,.14);
+  border-radius: 9px;
+  color: #9CA9BA;
+  font-size: 11px;
+  line-height: 1.75;
+}
+.audit-step {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 9px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,.10);
+}
+.step-index {
+  color: #7AE1C1;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+}
+.audit-step strong { display: block; color: #F2F5F9; font-size: 11px; }
+.audit-step code { display: block; margin-top: 3px; color: #8CE5C9; font-size: 10px; }
+.tool-status {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(18,169,123,.13);
+  color: #83E3C6;
+  font: 600 9px "IBM Plex Mono", monospace;
+}
+.audit-step details { margin-top: 7px; color: #AEB9C9; font-size: 10px; }
+.audit-step summary { cursor: pointer; }
+.audit-step pre {
+  direction: ltr;
+  overflow: auto;
+  max-height: 180px;
+  margin: 7px 0 0;
+  padding: 8px;
+  border-radius: 7px;
+  background: #0E182B;
+  color: #DCE5F0;
+  text-align: left;
+  white-space: pre-wrap;
+  font: 9px/1.6 "IBM Plex Mono", monospace;
 }
 
 #chat-panel {
@@ -415,9 +519,11 @@ atexit.register(stop_container, settings)
 copilot = Copilot(settings)
 
 
-async def chat(message, history):
-    """Stream the existing copilot activity into the RTL chat surface."""
-    async for update in activity_stream(copilot, message, history):
+async def chat(message, history, session_history):
+    """Stream one response with explicit session memory and a live audit trail."""
+    prior_history = normalize_history(session_history or history)
+    final_answer = ""
+    async for update in activity_stream(copilot, message, prior_history):
         if "_Please wait…_" in update:
             update = (
                 update.replace(
@@ -436,7 +542,29 @@ async def chat(message, history):
                 .replace("; composing answer", "; در حال تنظیم پاسخ")
                 .replace("_Please wait…_", "_لطفاً صبر کنید…_")
             )
-        yield update
+        final_answer = update
+        yield (
+            update,
+            execution_audit_html(
+                model=settings.model,
+                trace=copilot.trace,
+                prior_messages=len(prior_history),
+                running=True,
+            ),
+            prior_history,
+        )
+
+    updated_history = append_exchange(prior_history, message, final_answer)
+    yield (
+        final_answer,
+        execution_audit_html(
+            model=settings.model,
+            trace=copilot.trace,
+            prior_messages=len(updated_history),
+            running=False,
+        ),
+        updated_history,
+    )
 
 
 theme = gr.themes.Base(
@@ -467,10 +595,21 @@ with gr.Blocks(
     title="دستیار هوشمند تحلیل فروش",
     fill_width=True,
 ) as demo:
+    session_history = gr.State(value=[])
     gr.HTML(HERO, padding=False)
     with gr.Row(elem_id="workspace"):
         with gr.Column(scale=3, elem_id="insight-rail"):
             gr.HTML(RAIL, padding=False)
+            audit = gr.HTML(
+                execution_audit_html(
+                    model=settings.model,
+                    trace=[],
+                    prior_messages=0,
+                    running=False,
+                ),
+                elem_id="execution-audit",
+                padding=False,
+            )
         with gr.Column(scale=9, elem_id="chat-panel"):
             gr.HTML(CHAT_HEADING, padding=False)
             chatbot = gr.Chatbot(
@@ -502,13 +641,20 @@ with gr.Blocks(
                 submit_btn="ارسال پرسش",
                 stop_btn="توقف پاسخ",
             )
+            gr.Examples(
+                examples=EXAMPLES,
+                example_labels=EXAMPLE_LABELS,
+                inputs=textbox,
+                label="پرسش‌های پیشنهادی",
+                run_on_click=False,
+                examples_per_page=5,
+            )
             gr.ChatInterface(
                 fn=chat,
                 chatbot=chatbot,
                 textbox=textbox,
-                examples=EXAMPLES,
-                example_labels=EXAMPLE_LABELS,
-                run_examples_on_click=False,
+                additional_inputs=[session_history],
+                additional_outputs=[audit, session_history],
                 concurrency_limit=1,
                 show_progress="minimal",
                 flagging_mode="never",
