@@ -57,6 +57,8 @@ WITH product_week AS (
         prior_promotion.*,
         (
             NOT prior_promotion.is_promotion
+            -- Weeks before the first promotion are eligible history.
+            AND prior_promotion.latest_prior_promotion_week IS NOT NULL
             AND prior_promotion.latest_prior_promotion_week >=
                 prior_promotion.week_no - config.washout_weeks
         ) AS is_washout
