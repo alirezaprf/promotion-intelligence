@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="338" viewBox="0 0 960 338" role="img" aria-labelledby="title description">
+  <title id="title">Week nine of the coffee promotion</title>
+  <desc id="description">Sales for the promoted coffee beat forecast by 40 dollars. The second coffee was 30 dollars below forecast. Together the category was 10 dollars above forecast.</desc>
+  <rect width="960" height="338" rx="18" fill="#101d2a"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="36" y="46" font-size="24" font-weight="bold" fill="#f3f6f7">Sales against forecast</text>
+    <text x="924" y="44" text-anchor="end" font-size="16" fill="#b5c5d6">Ground coffee  /  Week 9  /  Synthetic data</text>
+    <path d="M36 70H924 M36 227H924" stroke="#30455b"/>
+    <path d="M580 85V307" stroke="#92a8bd" stroke-width="1.5"/>
+    <g font-size="19" fill="#d8e4ed">
+      <text x="36" y="118">Promoted coffee</text>
+      <text x="36" y="188">Other coffee</text>
+      <text x="36" y="278" font-weight="bold">Category total</text>
+    </g>
+    <rect x="581" y="94" width="279" height="34" rx="4" fill="#5edbc1"/>
+    <rect x="370" y="164" width="209" height="34" rx="4" fill="#ff9e84"/>
+    <rect x="581" y="254" width="69" height="34" rx="4" fill="#8fbbfc"/>
+    <g font-size="20" font-weight="bold">
+      <text x="874" y="118" fill="#74e6ce">+$40</text>
+      <text x="356" y="188" text-anchor="end" fill="#ffab93">−$30</text>
+      <text x="664" y="278" fill="#a2c8ff">+$10</text>
+    </g>
+  </g>
+</svg>
