@@ -1,0 +1,13 @@
+# Imports exercised by the Python test suite, separate from the dashboard.
+pytest>=8,<10
+psycopg2-binary>=2.9,<3
+numpy>=2,<3
+pandas>=2.2,<4
+matplotlib>=3.9,<4
+scikit-learn>=1.6,<2
+joblib>=1.4,<2
+catboost>=1.2.8,<2
+xgboost-cpu>=3,<4 ; sys_platform == "linux" and platform_machine == "x86_64"
+xgboost>=3,<4 ; sys_platform != "linux" or platform_machine != "x86_64"
+openai==2.36.0
+openai-agents==0.17.2

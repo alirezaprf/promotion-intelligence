@@ -4,7 +4,16 @@ from promo_intelligence.copilot_agent import Copilot, activity_stream
 
 
 def test_agent_exposes_only_two_tools() -> None:
-    copilot = Copilot()
+    from promo_intelligence.copilot import Settings
+
+    # Exercise the local tool contract without reading a developer's .env.
+    copilot = Copilot(Settings(
+        api_key="unused", base_url="https://example.invalid/v1", model="offline",
+        db_host="localhost", db_port=5432, db_name="demo", db_user="reader",
+        db_password="unused", max_turns=2, code_timeout_seconds=10,
+        code_max_output_chars=1000, code_max_rows=20, container_name="unused",
+        gradio_server_name="127.0.0.1", gradio_server_port=7860,
+    ))
     assert [tool.name for tool in copilot.agent.tools] == [
         "load_skill",
         "execute_python",
